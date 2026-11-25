@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ondara/content": "workspace:*",
     "@ondara/engine": "workspace:*",
     "@ondara/quantum": "workspace:*",
     "pinia": "^4.1.0",

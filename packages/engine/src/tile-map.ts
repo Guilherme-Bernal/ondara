@@ -1,4 +1,4 @@
-/** Tipos de tile do mapa. Os valores numéricos são estáveis e vêm dos dados. */
+/** Nomes dos tiles do tileset provisório. Os valores numéricos vêm dos dados do mapa. */
 export const Tile = {
   Grass: 0,
   Tree: 1,
@@ -6,7 +6,8 @@ export const Tile = {
   Path: 3,
 } as const
 
-export type TileId = (typeof Tile)[keyof typeof Tile]
+/** Id de tile vindo dos dados do mapa. Os nomes conhecidos estão em `Tile`. */
+export type TileId = number
 
 export interface TileMap {
   readonly width: number
@@ -15,7 +16,7 @@ export interface TileMap {
   readonly tiles: readonly TileId[]
 }
 
-const SOLID: ReadonlySet<TileId> = new Set([Tile.Tree, Tile.Water])
+const SOLID: ReadonlySet<TileId> = new Set<TileId>([Tile.Tree, Tile.Water])
 
 export function tileAt(map: TileMap, x: number, y: number): TileId | undefined {
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return undefined
