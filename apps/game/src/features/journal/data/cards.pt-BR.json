@@ -14,5 +14,29 @@
     "lifespan": "1916–2001",
     "tagline": "O pai da teoria da informação",
     "text": "Matemático e engenheiro americano. Em 1948 publicou “A Mathematical Theory of Communication”, que fundou a teoria da informação e popularizou o bit como unidade de informação. No jogo, é um dos tutores do aprendiz."
+  },
+  "gato-de-schrodinger": {
+    "name": "O gato de Schrödinger",
+    "kind": "historical",
+    "rarity": "common",
+    "lifespan": "1935",
+    "tagline": "Um experimento mental",
+    "text": "Em 1935, o Schrödinger descreveu um gato numa caixa ligada a um evento quântico, para mostrar como soa estranho aplicar a superposição a objetos grandes. Nunca foi um experimento real: é uma provocação para pensar."
+  },
+  "reles-e-boole": {
+    "name": "Relés e álgebra de Boole",
+    "kind": "historical",
+    "rarity": "common",
+    "lifespan": "1937",
+    "tagline": "O circuito que faz contas",
+    "text": "Na dissertação de 1937, Claude Shannon mostrou que interruptores e relés podem representar a álgebra de Boole, juntando lógica e circuitos. É uma das bases dos computadores digitais."
+  },
+  "teseu": {
+    "name": "Teseu, o rato do Shannon",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1950",
+    "tagline": "Uma máquina que aprende o labirinto",
+    "text": "Claude Shannon construiu um rato mecânico controlado por relés que percorria um labirinto e guardava o caminho certo para a próxima vez. Foi mostrado em 1950 e é lembrado como um dos primeiros experimentos de aprendizado em máquinas."
   }
 }

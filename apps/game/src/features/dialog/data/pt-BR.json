@@ -17,5 +17,99 @@
       "Fale com o Schrödinger também. Ele explica a parte estranha, eu fico com a parte que dá para contar."
     ],
     "grantsCard": "shannon"
+  },
+  "estante-sala-1": {
+    "speaker": "Estante da sala",
+    "lines": [
+      "Atlas, enciclopédias e um mapa de Ondara com uma borda riscada de vermelho.",
+      "A borda mostra onde o mundo já começou a falhar."
+    ]
+  },
+  "estante-sala-2": {
+    "speaker": "Estante da sala",
+    "lines": [
+      "Diários de aprendizes anteriores. Todos terminam no meio de uma frase.",
+      "Ninguém sabe se eles pararam de escrever ou se foram medidos."
+    ]
+  },
+  "sch-quadro": {
+    "speaker": "Quadro negro",
+    "lines": [
+      "Uma onda desenhada a giz, subindo e descendo. Ao lado, letras gregas e uma frase riscada três vezes.",
+      "Em 1926, o Schrödinger escreveu a equação que diz como a onda de um sistema quântico muda com o tempo."
+    ]
+  },
+  "sch-estante": {
+    "speaker": "Estante do Schrödinger",
+    "lines": [
+      "Livros de física, poesia e filosofia, sem ordem nenhuma. Uma lombada pergunta: o que é a vida?",
+      "Em 1944 ele deu palestras em Dublin com esse título. Elas inspiraram gente que depois estudaria o DNA."
+    ]
+  },
+  "sch-cama": {
+    "speaker": "Cama",
+    "lines": [
+      "Arrumada pela metade. Ao lado do travesseiro, um caderno aberto e um lápis sem ponta.",
+      "Parece que a melhor ideia do dia sempre chega quando ele já se deitou."
+    ]
+  },
+  "sch-mesa": {
+    "speaker": "Escrivaninha",
+    "lines": [
+      "Folhas cheias de contas, uma xícara fria e um bilhete: “Não abra a caixa antes de eu voltar”.",
+      "Ele jura que o gato não tem nada a ver com isso."
+    ]
+  },
+  "sch-caixa": {
+    "speaker": "A caixa do Ket",
+    "lines": [
+      "Uma caixa fechada, com um brilho roxo escapando pelas frestas. Ela vibra de leve.",
+      "Em 1935 o Schrödinger imaginou um gato numa caixa para mostrar como a superposição soa estranha fora do mundo dos átomos. Aqui a caixa é do Ket, e ainda não é hora de abrir."
+    ],
+    "grantsCard": "gato-de-schrodinger"
+  },
+  "sha-estante": {
+    "speaker": "Estante do Shannon",
+    "lines": [
+      "Livros de matemática, circuitos e um manual de malabarismo.",
+      "O Shannon de verdade andava de monociclo pelos corredores do Bell Labs, às vezes fazendo malabarismo."
+    ]
+  },
+  "sha-quadro": {
+    "speaker": "Quadro de lógica",
+    "lines": [
+      "Interruptores desenhados em fila e em paralelo, com zeros e uns anotados ao lado.",
+      "Em 1937, na dissertação de mestrado, ele mostrou que circuitos de relés executam a álgebra de Boole. É uma das bases dos computadores digitais."
+    ],
+    "grantsCard": "reles-e-boole"
+  },
+  "sha-bancada": {
+    "speaker": "Bancada",
+    "lines": [
+      "Fios, relés, uma lupa e três ferros de solda em cantos diferentes.",
+      "Tudo etiquetado com letra pequena e certinha. Cada peça faz uma única pergunta de sim ou não."
+    ]
+  },
+  "sha-teseu": {
+    "speaker": "Labirinto do Teseu",
+    "lines": [
+      "Um tabuleiro com paredes móveis e um ratinho de metal parado numa ponta. Debaixo dele, relés estalam baixinho.",
+      "Em 1950 o Shannon mostrou o Teseu, um rato mecânico que aprendia o caminho do labirinto. É lembrado como um dos primeiros experimentos de máquinas que aprendem."
+    ],
+    "grantsCard": "teseu"
+  },
+  "sha-maquina": {
+    "speaker": "Máquina inútil",
+    "lines": [
+      "Uma caixa com um único interruptor. Ao ligar, uma mãozinha de metal sai, desliga tudo e se esconde.",
+      "A ideia original é do Marvin Minsky, mas o Shannon construiu a sua versão e achava graça nela."
+    ]
+  },
+  "sha-cama": {
+    "speaker": "Cama",
+    "lines": [
+      "Estreita e feita com capricho.",
+      "Embaixo dela, uma caixa etiquetada: “peças que ainda não viraram invenção”."
+    ]
   }
 }
