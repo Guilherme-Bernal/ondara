@@ -194,9 +194,15 @@
     "lines": [
       "Fala, aprendiz! Tô aqui desde cedo e nada de peixe.",
       "Mas toda vez que eu viro pra pegar o café, a linha volta pesada. Olho de novo, e nada.",
-      "O pessoal diz que é o mundo instável. Eu acho que o peixe só existe quando ninguém tá olhando."
+      "O pessoal diz que é o mundo instável. Eu acho que o peixe só existe quando ninguém tá olhando.",
+      "Quer me ajudar? Eu pago em quantas por peixe, mas só pega quem acerta a hora da onda."
     ],
-    "grantsCard": "seu-mare"
+    "grantsCard": "seu-mare",
+    "opens": "fishing",
+    "variant": {
+      "when": "mare-met",
+      "use": "mare-jogo"
+    }
   },
   "fase-intro": {
     "speaker": "Dona Fase",
@@ -492,5 +498,22 @@
       "Dá pra repetir os jogos quando quiser."
     ],
     "opens": "coin"
+  },
+  "mare-jogo": {
+    "speaker": "Seu Maré",
+    "lines": ["Voltou pro rio! A linha tá boa hoje, bora ver se você acerta a onda."],
+    "opens": "fishing",
+    "variant": {
+      "when": "fishing-done",
+      "use": "mare-pos"
+    }
+  },
+  "mare-pos": {
+    "speaker": "Seu Maré",
+    "lines": [
+      "Agora você pesca melhor que eu. Cada peixe vale 1 quanta, e o rio nunca cansa.",
+      "A dica é a mesma de sempre: não corra atrás do peixe, espere a onda chegar."
+    ],
+    "opens": "fishing"
   }
 }

@@ -43,9 +43,8 @@
     "name": "Experimento de Young",
     "kind": "historical",
     "rarity": "rare",
-    "lifespan": "1801",
-    "tagline": "A luz se comporta como onda",
-    "text": "Em 1801, o inglês Thomas Young fez a luz passar por duas fendas finas e viu faixas claras e escuras numa tela, um padrão de interferência que só ondas produzem. O experimento voltaria depois, repetido com elétrons, no centro da física quântica."
+    "tagline": "A luz também é onda, 1801",
+    "text": "Em 1801, Thomas Young fez a luz passar por duas fendas e viu faixas claras e escuras: ondas que se somam e se cancelam. Mais de um século depois, o mesmo padrão apareceu com elétrons, um dos sinais da natureza quântica da matéria."
   },
   "seu-mare": {
     "name": "Seu Maré",
@@ -193,5 +192,12 @@
     "rarity": "rare",
     "tagline": "Cara, coroa ou as duas",
     "text": "A moeda que o Bit achou no Vale ensina probabilidade: um lançamento não se prevê, muitos se aproximam da média, e um qubit inclinado mostra como a chance vem do ângulo. Jogo justo não dá lucro."
+  },
+  "pescaria-de-ondas": {
+    "name": "Pescaria de ondas",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "Só morde quando as ondas combinam",
+    "text": "O truque do Seu Maré no jogo: o peixe só morde quando a onda da linha e a dele chegam em fase. É interferência: fases iguais somam, fases opostas se cancelam, e as chances de um qubit dependem disso."
   }
 }

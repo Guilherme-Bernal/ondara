@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 
 import { useCoinStore } from '../../coin/stores/coin'
+import { useFishingStore } from '../../fishing/stores/fishing'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
@@ -58,6 +59,7 @@ export const useDialogStore = defineStore('dialog', () => {
     if (opens === 'lab') useLabStore().open()
     if (opens === 'binary') useBinaryStore().open()
     if (opens === 'coin') useCoinStore().open()
+    if (opens === 'fishing') useFishingStore().open()
     if (opens === 'chapter-end') useQuestStore().conclude()
   }
 

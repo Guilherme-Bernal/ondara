@@ -8,6 +8,8 @@ import BinaryPanel from '../features/binary/BinaryPanel.vue'
 import { useBinaryStore } from '../features/binary/stores/binary'
 import CoinPanel from '../features/coin/CoinPanel.vue'
 import { useCoinStore } from '../features/coin/stores/coin'
+import FishingPanel from '../features/fishing/FishingPanel.vue'
+import { useFishingStore } from '../features/fishing/stores/fishing'
 import DialogBox from '../features/dialog/DialogBox.vue'
 import { useDialogStore } from '../features/dialog/stores/dialog'
 import PauseMenu from '../features/game/PauseMenu.vue'
@@ -31,6 +33,7 @@ const journal = useJournalStore()
 const lab = useLabStore()
 const binary = useBinaryStore()
 const coin = useCoinStore()
+const fishing = useFishingStore()
 const wallet = useWalletStore()
 const sound = useAudioStore()
 useAudioDirector()
@@ -39,7 +42,13 @@ const world = useWorldStore()
 
 /** Alguma tela por cima do jogo já cuida da tecla Esc. */
 const overlayOpen = (): boolean =>
-  dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || coin.isOpen || quest.ending
+  dialog.isOpen ||
+  journal.isOpen ||
+  lab.isOpen ||
+  binary.isOpen ||
+  coin.isOpen ||
+  fishing.isOpen ||
+  quest.ending
 
 function newGame(): void {
   world.newGame()
@@ -47,6 +56,7 @@ function newGame(): void {
   lab.clearProgress()
   binary.clearProgress()
   coin.clearProgress()
+  fishing.clearProgress()
   wallet.clear()
   quest.clear()
   game.start()
@@ -78,6 +88,7 @@ function onKeydown(event: KeyboardEvent): void {
     !lab.isOpen &&
     !binary.isOpen &&
     !coin.isOpen &&
+    !fishing.isOpen &&
     !quest.ending
   ) {
     journal.toggle()
@@ -131,6 +142,7 @@ onBeforeUnmount(() => {
       <LabPanel v-if="lab.isOpen" />
       <BinaryPanel v-if="binary.isOpen" />
       <CoinPanel v-if="coin.isOpen" />
+      <FishingPanel v-if="fishing.isOpen" />
       <MiniMap v-if="journal.has('abaco-de-bits')" />
       <ChapterEnd v-if="quest.ending" />
       <PauseMenu v-if="game.paused" />

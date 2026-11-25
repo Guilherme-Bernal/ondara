@@ -2,6 +2,7 @@ import { computed, watch } from 'vue'
 
 import { useBinaryStore } from '../binary/stores/binary'
 import { useCoinStore } from '../coin/stores/coin'
+import { useFishingStore } from '../fishing/stores/fishing'
 import { useWalletStore } from '../wallet/stores/wallet'
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useGameStore } from '../game/stores/game'
@@ -44,6 +45,7 @@ export function useAudioDirector(): void {
   const lab = useLabStore()
   const binary = useBinaryStore()
   const coin = useCoinStore()
+  const fishing = useFishingStore()
   const wallet = useWalletStore()
   const quest = useQuestStore()
   const dialog = useDialogStore()
@@ -101,6 +103,7 @@ export function useAudioDirector(): void {
     () => lab.isOpen,
     () => binary.isOpen,
     () => coin.isOpen,
+    () => fishing.isOpen,
     () => journal.isOpen,
   ]) {
     watch(panel, (open) => {
@@ -127,6 +130,13 @@ export function useAudioDirector(): void {
     () => {
       if (coin.tone === 'good') audio.sfx('correct')
       else if (coin.tone === 'bad') audio.sfx('wrong')
+    },
+  )
+  watch(
+    () => fishing.tick,
+    () => {
+      if (fishing.tone === 'good') audio.sfx('correct')
+      else if (fishing.tone === 'bad') audio.sfx('wrong')
     },
   )
   watch(

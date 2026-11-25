@@ -5,6 +5,8 @@ import { useJournalStore } from '../../journal/stores/journal'
 import { LEVELS } from '../../lab/levels'
 import { LEVELS as LEVELS_COIN } from '../../coin/levels'
 import { useCoinStore } from '../../coin/stores/coin'
+import { LEVELS as LEVELS_FISHING } from '../../fishing/levels'
+import { useFishingStore } from '../../fishing/stores/fishing'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
@@ -179,5 +181,24 @@ describe('useDialogStore', () => {
     coin.completed = LEVELS_COIN.map((level) => level.id)
     dialog.open('bit-intro')
     expect(dialog.line).toContain('moeda justa')
+  })
+
+  it('o Seu Maré abre a pescaria, volta a abri-la e muda a fala quando tudo está feito', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const fishing = useFishingStore()
+    dialog.open('mare-intro')
+    finish(dialog)
+    expect(journal.has('seu-mare')).toBe(true)
+    expect(fishing.isOpen).toBe(true)
+    fishing.close()
+    dialog.open('mare-intro')
+    expect(dialog.line).toContain('Voltou')
+    finish(dialog)
+    expect(fishing.isOpen).toBe(true)
+    fishing.close()
+    fishing.completed = LEVELS_FISHING.map((level) => level.id)
+    dialog.open('mare-intro')
+    expect(dialog.line).toContain('pesca melhor')
   })
 })
