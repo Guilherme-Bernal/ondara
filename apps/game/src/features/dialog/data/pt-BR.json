@@ -69,7 +69,10 @@
     ],
     "grantsCard": "gato-de-schrodinger",
     "opens": "lab",
-    "afterDone": "sch-caixa-feita"
+    "variant": {
+      "when": "lab-done",
+      "use": "sch-caixa-feita"
+    }
   },
   "sha-estante": {
     "speaker": "Estante do Shannon",
@@ -144,8 +147,12 @@
     "speaker": "Placa",
     "lines": [
       "Estrada do Sul, fechada.",
-      "A Grande Onda está instável além do Vale. Volte quando os tutores liberarem a passagem."
-    ]
+      "A Grande Onda está instável além do Vale. Os tutores só liberam a passagem quando você tiver falado com os dois e acordado o Ket."
+    ],
+    "variant": {
+      "when": "ready",
+      "use": "placa-estrada-livre"
+    }
   },
   "poco": {
     "speaker": "Poço",
@@ -237,7 +244,7 @@
   "sch-caixa-feita": {
     "speaker": "A caixa do Ket",
     "lines": [
-      "A caixa está aberta, e o Ket dorme de novo lá dentro, enrolado e satisfeito. Ele cumpriu o combinado.",
+      "A caixa está aberta e vazia. O Ket saiu para passear e agora te segue por aí, de olho em tudo.",
       "Dá para treinar outra vez: as chances são sempre sorteadas, mas a conta por trás delas não muda."
     ],
     "opens": "lab"
@@ -360,5 +367,13 @@
       "Na última página, em letras maiores: \"O Shannon disse que cada resposta dessas vale 1 bit. Eu quero 1 doce\"."
     ],
     "grantsCard": "moeda-de-bit"
+  },
+  "placa-estrada-livre": {
+    "speaker": "Placa",
+    "lines": [
+      "Estrada do Sul. O portão está destrancado.",
+      "Os tutores confiam em você, e o Ket já está de pé. A Grande Onda espera lá fora."
+    ],
+    "opens": "chapter-end"
   }
 }

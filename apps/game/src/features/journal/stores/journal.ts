@@ -43,6 +43,13 @@ export const useJournalStore = defineStore('journal', () => {
     return true
   }
 
+  /** Apaga todas as cartas (usado ao começar um jogo novo). */
+  function clear(): void {
+    collected.value = []
+    lastCollected.value = undefined
+    save([])
+  }
+
   function toggle(): void {
     isOpen.value = !isOpen.value
   }
@@ -51,5 +58,5 @@ export const useJournalStore = defineStore('journal', () => {
     isOpen.value = false
   }
 
-  return { collected, isOpen, lastCollected, has, collect, toggle, close }
+  return { collected, isOpen, lastCollected, has, collect, clear, toggle, close }
 })

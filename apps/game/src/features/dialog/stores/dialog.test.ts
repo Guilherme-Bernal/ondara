@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useJournalStore } from '../../journal/stores/journal'
 import { LEVELS } from '../../lab/levels'
 import { useLabStore } from '../../lab/stores/lab'
+import { useQuestStore } from '../../quest/stores/quest'
 import { useDialogStore } from './dialog'
 
 describe('useDialogStore', () => {
@@ -82,6 +83,21 @@ describe('useDialogStore', () => {
     while (dialog.isOpen) dialog.next()
     expect(lab.isOpen).toBe(true)
     expect(lab.levelIndex).toBe(0)
+  })
+
+  it('o portão da estrada sul só abre com os tutores vistos e o Ket acordado', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const quest = useQuestStore()
+    dialog.open('placa-estrada')
+    expect(dialog.line).toContain('fechada')
+    dialog.close()
+    for (const id of ['schrodinger', 'shannon', 'ket']) journal.collect(id)
+    dialog.open('placa-estrada')
+    expect(dialog.line).toContain('destrancado')
+    while (dialog.isOpen) dialog.next()
+    expect(quest.ending).toBe(true)
+    expect(quest.finished).toBe(true)
   })
 
   it('usa o rodapé por padrão', () => {

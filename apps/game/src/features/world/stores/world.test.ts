@@ -1,11 +1,13 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { stubLocalStorage } from '../../../test-storage'
 import { maps } from '../maps'
 import { useWorldStore } from './world'
 
 describe('useWorldStore', () => {
   beforeEach(() => {
+    stubLocalStorage()
     setActivePinia(createPinia())
   })
 
@@ -22,11 +24,33 @@ describe('useWorldStore', () => {
     expect(world.spawn).toEqual(maps.get('vale')?.spawns.get('from-casa'))
   })
 
-  it('volta ao começo', () => {
+  it('um jogo novo volta ao começo e apaga o salvamento', () => {
     const world = useWorldStore()
     world.goTo('vale', 'from-casa')
-    world.reset()
+    world.newGame()
     expect(world.mapId).toBe('casa-aprendiz')
+    expect(world.hasSave).toBe(false)
+    setActivePinia(createPinia())
+    expect(useWorldStore().mapId).toBe('casa-aprendiz')
+  })
+
+  it('retoma o mapa e a posição salvos', () => {
+    const world = useWorldStore()
+    expect(world.hasSave).toBe(false)
+    world.goTo('vale', 'from-casa')
+    world.savePosition({ x: 12.5, y: 20.25 })
+    setActivePinia(createPinia())
+    const resumed = useWorldStore()
+    expect(resumed.hasSave).toBe(true)
+    expect(resumed.mapId).toBe('vale')
+    expect(resumed.spawn).toEqual({ x: 12.5, y: 20.25 })
+    resumed.goTo('casa', 'from-vale')
+    expect(resumed.spawn).toEqual(maps.get('casa')?.spawns.get('from-vale'))
+  })
+
+  it('ignora um salvamento de mapa que não existe', () => {
+    localStorage.setItem('ondara:world', JSON.stringify({ mapId: 'sumiu', x: 1, y: 1 }))
+    expect(useWorldStore().mapId).toBe('casa-aprendiz')
   })
 
   it('as portas levam de ida e de volta', () => {

@@ -4,6 +4,7 @@ import { computed, ref, shallowRef } from 'vue'
 
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
+import { useQuestStore } from '../../quest/stores/quest'
 import { dialogs } from '../dialogs'
 
 export const useDialogStore = defineStore('dialog', () => {
@@ -20,9 +21,10 @@ export const useDialogStore = defineStore('dialog', () => {
   function open(dialogId: string): void {
     const base = dialogs.get(dialogId)
     if (!base) throw new Error(`Diálogo desconhecido: ${dialogId}`)
+    const { variant } = base
     const replacement =
-      base.afterDone !== undefined && useLabStore().allDone
-        ? dialogs.get(base.afterDone)
+      variant !== undefined && useQuestStore().isMet(variant.when)
+        ? dialogs.get(variant.use)
         : undefined
     active.value = replacement ?? base
     index.value = 0
@@ -44,6 +46,7 @@ export const useDialogStore = defineStore('dialog', () => {
     if (grantsCard !== undefined) useJournalStore().collect(grantsCard)
     close()
     if (opens === 'lab') useLabStore().open()
+    if (opens === 'chapter-end') useQuestStore().conclude()
   }
 
   function reset(): void {

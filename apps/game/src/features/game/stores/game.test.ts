@@ -8,6 +8,18 @@ describe('useGameStore', () => {
     setActivePinia(createPinia())
   })
 
+  it('pausa e retoma, e sair para o título tira a pausa', () => {
+    const game = useGameStore()
+    game.start()
+    game.togglePause()
+    expect(game.paused).toBe(true)
+    game.togglePause()
+    expect(game.paused).toBe(false)
+    game.togglePause()
+    game.backToTitle()
+    expect(game.paused).toBe(false)
+  })
+
   it('começa na tela de título', () => {
     expect(useGameStore().phase).toBe('title')
   })

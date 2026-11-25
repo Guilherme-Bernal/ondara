@@ -128,6 +128,13 @@ export const useLabStore = defineStore('lab', () => {
     }
   }
 
+  /** Apaga o progresso das fases (usado ao começar um jogo novo). */
+  function clearProgress(): void {
+    close()
+    completed.value = []
+    save([])
+  }
+
   function setRandom(next: Random): void {
     random = next
   }
@@ -151,6 +158,7 @@ export const useLabStore = defineStore('lab', () => {
     reset,
     openBox,
     proceed,
+    clearProgress,
     setRandom,
   }
 })
