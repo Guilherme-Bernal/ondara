@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Simulador de vetor de estado quântico em TypeScript puro, sem dependências.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "exports": {
