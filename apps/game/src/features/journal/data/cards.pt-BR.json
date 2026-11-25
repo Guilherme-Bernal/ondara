@@ -199,5 +199,19 @@
     "rarity": "rare",
     "tagline": "Só morde quando as ondas combinam",
     "text": "O truque do Seu Maré no jogo: o peixe só morde quando a onda da linha e a dele chegam em fase. É interferência: fases iguais somam, fases opostas se cancelam, e as chances de um qubit dependem disso."
+  },
+  "emaranhamento": {
+    "name": "Emaranhamento",
+    "kind": "historical",
+    "rarity": "legendary",
+    "tagline": "Gêmeos que combinam à distância",
+    "text": "Em 1935, Einstein, Podolsky e Rosen apontaram que partículas emaranhadas parecem combinar seus resultados sem trocar sinal algum. Em 1964, John Bell mostrou como testar isso, e experimentos como os de Alain Aspect, nos anos 1980, confirmaram o emaranhamento. Ele rendeu o Nobel de 2022 a Aspect, Clauser e Zeilinger."
+  },
+  "molho-da-dona-fase": {
+    "name": "Molho da Dona Fase",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "Tomate em superposição, receita de família",
+    "text": "A receita da Dona Fase: 6 tomates no ponto, 1 cebola, 2 dentes de alho, sal e manjericão. Na horta dela cada tomate fica em dois canteiros até alguém olhar, os gêmeos nascem emaranhados, e o lucro vem de saber quanto colher."
   }
 }

@@ -209,9 +209,15 @@
     "lines": [
       "Oi, querido! Sou a Dona Fase, cuido da horta aqui do lado.",
       "Plantei tomate, mas metade nasce em dois lugares ao mesmo tempo. Pelo menos dá pra colher dobrado, né?",
-      "Vai lá nos tutores, vai. Eles tão te esperando desde ontem."
+      "Tô fazendo meu molho de tomate e preciso de ajuda na colheita. Eu te pago em quantas e te ensino a receita.",
+      "Depois vai lá nos tutores, vai. Eles tão te esperando desde ontem."
     ],
-    "grantsCard": "dona-fase"
+    "grantsCard": "dona-fase",
+    "opens": "garden",
+    "variant": {
+      "when": "fase-met",
+      "use": "fase-jogo"
+    }
   },
   "bit-intro": {
     "speaker": "Bit",
@@ -515,5 +521,22 @@
       "A dica é a mesma de sempre: não corra atrás do peixe, espere a onda chegar."
     ],
     "opens": "fishing"
+  },
+  "fase-jogo": {
+    "speaker": "Dona Fase",
+    "lines": ["Voltou pra horta, querido! O molho não faz sozinho, vem cá."],
+    "opens": "garden",
+    "variant": {
+      "when": "garden-done",
+      "use": "fase-pos"
+    }
+  },
+  "fase-pos": {
+    "speaker": "Dona Fase",
+    "lines": [
+      "Seu molho ficou melhor que o meu! Pode vender na barraca quando quiser.",
+      "Lembra: colher cinco tomates costuma compensar. Nem de menos, nem de mais."
+    ],
+    "opens": "garden"
   }
 }

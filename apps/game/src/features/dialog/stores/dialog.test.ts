@@ -7,6 +7,8 @@ import { LEVELS as LEVELS_COIN } from '../../coin/levels'
 import { useCoinStore } from '../../coin/stores/coin'
 import { LEVELS as LEVELS_FISHING } from '../../fishing/levels'
 import { useFishingStore } from '../../fishing/stores/fishing'
+import { LEVELS as LEVELS_GARDEN } from '../../garden/levels'
+import { useGardenStore } from '../../garden/stores/garden'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
@@ -200,5 +202,24 @@ describe('useDialogStore', () => {
     fishing.completed = LEVELS_FISHING.map((level) => level.id)
     dialog.open('mare-intro')
     expect(dialog.line).toContain('pesca melhor')
+  })
+
+  it('a Dona Fase abre a horta, volta a abri-la e muda a fala quando o molho está pronto', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const garden = useGardenStore()
+    dialog.open('fase-intro')
+    finish(dialog)
+    expect(journal.has('dona-fase')).toBe(true)
+    expect(garden.isOpen).toBe(true)
+    garden.close()
+    dialog.open('fase-intro')
+    expect(dialog.line).toContain('Voltou')
+    finish(dialog)
+    expect(garden.isOpen).toBe(true)
+    garden.close()
+    garden.completed = LEVELS_GARDEN.map((level) => level.id)
+    dialog.open('fase-intro')
+    expect(dialog.line).toContain('melhor que o meu')
   })
 })

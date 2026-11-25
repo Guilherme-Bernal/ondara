@@ -8,6 +8,8 @@ import BinaryPanel from '../features/binary/BinaryPanel.vue'
 import { useBinaryStore } from '../features/binary/stores/binary'
 import CoinPanel from '../features/coin/CoinPanel.vue'
 import { useCoinStore } from '../features/coin/stores/coin'
+import GardenPanel from '../features/garden/GardenPanel.vue'
+import { useGardenStore } from '../features/garden/stores/garden'
 import FishingPanel from '../features/fishing/FishingPanel.vue'
 import { useFishingStore } from '../features/fishing/stores/fishing'
 import DialogBox from '../features/dialog/DialogBox.vue'
@@ -34,6 +36,7 @@ const lab = useLabStore()
 const binary = useBinaryStore()
 const coin = useCoinStore()
 const fishing = useFishingStore()
+const garden = useGardenStore()
 const wallet = useWalletStore()
 const sound = useAudioStore()
 useAudioDirector()
@@ -48,6 +51,7 @@ const overlayOpen = (): boolean =>
   binary.isOpen ||
   coin.isOpen ||
   fishing.isOpen ||
+  garden.isOpen ||
   quest.ending
 
 function newGame(): void {
@@ -57,6 +61,7 @@ function newGame(): void {
   binary.clearProgress()
   coin.clearProgress()
   fishing.clearProgress()
+  garden.clearProgress()
   wallet.clear()
   quest.clear()
   game.start()
@@ -89,6 +94,7 @@ function onKeydown(event: KeyboardEvent): void {
     !binary.isOpen &&
     !coin.isOpen &&
     !fishing.isOpen &&
+    !garden.isOpen &&
     !quest.ending
   ) {
     journal.toggle()
@@ -143,6 +149,7 @@ onBeforeUnmount(() => {
       <BinaryPanel v-if="binary.isOpen" />
       <CoinPanel v-if="coin.isOpen" />
       <FishingPanel v-if="fishing.isOpen" />
+      <GardenPanel v-if="garden.isOpen" />
       <MiniMap v-if="journal.has('abaco-de-bits')" />
       <ChapterEnd v-if="quest.ending" />
       <PauseMenu v-if="game.paused" />

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 
 import { useCoinStore } from '../../coin/stores/coin'
 import { useFishingStore } from '../../fishing/stores/fishing'
+import { useGardenStore } from '../../garden/stores/garden'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
 
@@ -48,6 +49,8 @@ export type Condition =
   | 'coin-done'
   | 'mare-met'
   | 'fishing-done'
+  | 'fase-met'
+  | 'garden-done'
   | 'map-done'
 
 export const useQuestStore = defineStore('quest', () => {
@@ -55,6 +58,7 @@ export const useQuestStore = defineStore('quest', () => {
   const lab = useLabStore()
   const coin = useCoinStore()
   const fishing = useFishingStore()
+  const garden = useGardenStore()
   const finished = ref(load())
   /** Tela de fim de capítulo aberta. */
   const ending = ref(false)
@@ -105,6 +109,10 @@ export const useQuestStore = defineStore('quest', () => {
         return journal.has('seu-mare')
       case 'fishing-done':
         return fishing.done
+      case 'fase-met':
+        return journal.has('dona-fase')
+      case 'garden-done':
+        return garden.done
       case 'map-done':
         return mapDone.value
       case 'ready':

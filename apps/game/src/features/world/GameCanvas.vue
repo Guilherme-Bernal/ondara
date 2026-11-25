@@ -7,6 +7,7 @@ import { audio } from '../audio'
 import { useBinaryStore } from '../binary/stores/binary'
 import { useCoinStore } from '../coin/stores/coin'
 import { useFishingStore } from '../fishing/stores/fishing'
+import { useGardenStore } from '../garden/stores/garden'
 import { useGameStore } from '../game/stores/game'
 import { useJournalStore } from '../journal/stores/journal'
 import { useLabStore } from '../lab/stores/lab'
@@ -20,6 +21,7 @@ const lab = useLabStore()
 const binary = useBinaryStore()
 const coin = useCoinStore()
 const fishing = useFishingStore()
+const garden = useGardenStore()
 const game = useGameStore()
 const quest = useQuestStore()
 const world = useWorldStore()
@@ -83,6 +85,7 @@ watch(
     binary.isOpen ||
     coin.isOpen ||
     fishing.isOpen ||
+    garden.isOpen ||
     game.paused ||
     quest.ending,
   (paused) => {
@@ -109,6 +112,7 @@ onBeforeUnmount(() => {
   binary.close()
   coin.close()
   fishing.close()
+  garden.close()
 })
 </script>
 
@@ -124,6 +128,7 @@ onBeforeUnmount(() => {
         !binary.isOpen &&
         !coin.isOpen &&
         !fishing.isOpen &&
+        !garden.isOpen &&
         !game.paused &&
         !quest.ending
       "
