@@ -1,21 +1,32 @@
 import * as THREE from 'three'
 
+import { TILE_SIZE, uvRect } from './atlas'
 import { FixedStep } from './fixed-step'
 import { KeyboardInput } from './input'
 import { move, type Vec2 } from './movement'
-import { Tile, type TileId, type TileMap } from './tile-map'
+import {
+  createHeroTexture,
+  createTileTexture,
+  TILE_ATLAS_COLUMNS,
+  TILE_ATLAS_ROWS,
+} from './placeholder-art'
+import {
+  FACING_ROW,
+  facingFrom,
+  SPRITE_COLUMNS,
+  SPRITE_ROWS,
+  walkFrame,
+  type Facing,
+} from './sprite-animation'
+import type { TileMap } from './tile-map'
+import { integerZoom, snapToPixel } from './view'
 
-const TILE_COLORS: Record<TileId, number> = {
-  [Tile.Grass]: 0x2f5d3a,
-  [Tile.Tree]: 0x143d2a,
-  [Tile.Water]: 0x2b4c8c,
-  [Tile.Path]: 0x7a6a4f,
-}
-
-/** Quantos tiles cabem na altura da tela. */
-const VIEW_TILES_HEIGHT = 12
+/** Quantos tiles queremos ver na altura da tela (o zoom inteiro se aproxima disso). */
+const TARGET_TILES_HIGH = 12
 const PLAYER_SPEED = 4
 const FIXED_STEP = 1 / 60
+/** Os pés do sprite ficam um pouco abaixo do centro da caixa de colisão. */
+const SPRITE_LIFT = 0.25
 
 export interface EngineOptions {
   readonly canvas: HTMLCanvasElement
@@ -23,20 +34,24 @@ export interface EngineOptions {
   readonly spawn: Vec2
 }
 
-/** Motor 2D top-down: câmera ortográfica, mapa em tiles e um personagem controlável. */
+/** Motor 2D top-down: câmera ortográfica pixel-perfect, mapa em tiles e um herói animado. */
 export class Engine {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
   private readonly camera: THREE.OrthographicCamera
-  private readonly player: THREE.Mesh
+  private readonly hero: THREE.Mesh
+  private readonly heroUv: THREE.BufferAttribute
   private readonly disposables: { dispose(): void }[] = []
   private readonly input = new KeyboardInput()
   private readonly stepper = new FixedStep(FIXED_STEP)
   private readonly map: TileMap
+  private readonly resizeObserver: ResizeObserver
   private position: Vec2
+  private facing: Facing = 'down'
+  private walkTime = 0
+  private pixelsPerUnit = TILE_SIZE
   private lastTime = 0
   private frame = 0
-  private readonly resizeObserver: ResizeObserver
 
   constructor(private readonly options: EngineOptions) {
     this.map = options.map
@@ -47,13 +62,10 @@ export class Engine {
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
     this.camera.position.z = 10
 
-    this.buildMap()
-    const playerGeometry = new THREE.PlaneGeometry(0.6, 0.6)
-    const playerMaterial = new THREE.MeshBasicMaterial({ color: 0xd9483b })
-    this.disposables.push(playerGeometry, playerMaterial)
-    this.player = new THREE.Mesh(playerGeometry, playerMaterial)
-    this.player.position.z = 1
-    this.scene.add(this.player)
+    this.scene.add(this.buildTileMesh())
+    this.hero = this.buildHero()
+    this.heroUv = this.hero.geometry.getAttribute('uv') as THREE.BufferAttribute
+    this.scene.add(this.hero)
 
     this.resizeObserver = new ResizeObserver(() => {
       this.resize()
@@ -75,56 +87,95 @@ export class Engine {
     this.renderer.dispose()
   }
 
-  private buildMap(): void {
-    const geometry = new THREE.PlaneGeometry(1, 1)
-    this.disposables.push(geometry)
-    const materials = new Map<TileId, THREE.MeshBasicMaterial>()
-    this.map.tiles.forEach((id, index) => {
-      let material = materials.get(id)
-      if (!material) {
-        material = new THREE.MeshBasicMaterial({ color: TILE_COLORS[id] })
-        materials.set(id, material)
-        this.disposables.push(material)
-      }
-      const tile = new THREE.Mesh(geometry, material)
-      tile.position.set(
-        (index % this.map.width) + 0.5,
-        -(Math.floor(index / this.map.width) + 0.5),
-        0,
-      )
-      this.scene.add(tile)
+  /** Um único mesh com todos os tiles: uma chamada de desenho para o mapa inteiro. */
+  private buildTileMesh(): THREE.Mesh {
+    const { width, tiles } = this.map
+    const positions: number[] = []
+    const uvs: number[] = []
+    const indices: number[] = []
+    tiles.forEach((id, index) => {
+      const x = index % width
+      const y = Math.floor(index / width)
+      const base = positions.length / 3
+      positions.push(x, -y - 1, 0, x + 1, -y - 1, 0, x + 1, -y, 0, x, -y, 0)
+      const uv = uvRect(id, TILE_ATLAS_COLUMNS, TILE_ATLAS_ROWS)
+      uvs.push(uv.u0, uv.v0, uv.u1, uv.v0, uv.u1, uv.v1, uv.u0, uv.v1)
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
     })
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+    geometry.setIndex(indices)
+    const texture = createTileTexture()
+    const material = new THREE.MeshBasicMaterial({ map: texture })
+    this.disposables.push(geometry, texture, material)
+    return new THREE.Mesh(geometry, material)
+  }
+
+  private buildHero(): THREE.Mesh {
+    const geometry = new THREE.PlaneGeometry(1, 1)
+    const texture = createHeroTexture()
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      alphaTest: 0.5,
+    })
+    this.disposables.push(geometry, texture, material)
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.z = 1
+    return mesh
   }
 
   private resize(): void {
     const { clientWidth, clientHeight } = this.options.canvas
     if (clientWidth === 0 || clientHeight === 0) return
-    this.renderer.setPixelRatio(window.devicePixelRatio)
+    const ratio = window.devicePixelRatio
+    this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(clientWidth, clientHeight, false)
-    const aspect = clientWidth / clientHeight
-    const halfHeight = VIEW_TILES_HEIGHT / 2
-    this.camera.left = -halfHeight * aspect
-    this.camera.right = halfHeight * aspect
+    const deviceHeight = clientHeight * ratio
+    const zoom = integerZoom(deviceHeight, TILE_SIZE, TARGET_TILES_HIGH)
+    this.pixelsPerUnit = zoom * TILE_SIZE
+    const halfHeight = deviceHeight / (2 * this.pixelsPerUnit)
+    const halfWidth = (clientWidth * ratio) / (2 * this.pixelsPerUnit)
+    this.camera.left = -halfWidth
+    this.camera.right = halfWidth
     this.camera.top = halfHeight
     this.camera.bottom = -halfHeight
     this.camera.updateProjectionMatrix()
+  }
+
+  private updateHeroFrame(moving: boolean): void {
+    const column = walkFrame(this.walkTime, moving)
+    const uv = uvRect(
+      FACING_ROW[this.facing] * SPRITE_COLUMNS + column,
+      SPRITE_COLUMNS,
+      SPRITE_ROWS,
+    )
+    // PlaneGeometry: vértices na ordem topo-esq, topo-dir, base-esq, base-dir.
+    this.heroUv.setXY(0, uv.u0, uv.v1)
+    this.heroUv.setXY(1, uv.u1, uv.v1)
+    this.heroUv.setXY(2, uv.u0, uv.v0)
+    this.heroUv.setXY(3, uv.u1, uv.v0)
+    this.heroUv.needsUpdate = true
   }
 
   private readonly tick = (now: number): void => {
     const frameSeconds = Math.min((now - this.lastTime) / 1000, 0.25)
     this.lastTime = now
     const steps = this.stepper.advance(frameSeconds)
+    const direction = this.input.direction()
+    const moving = direction.x !== 0 || direction.y !== 0
     for (let i = 0; i < steps; i++) {
-      this.position = move(
-        this.map,
-        this.position,
-        this.input.direction(),
-        PLAYER_SPEED,
-        FIXED_STEP,
-      )
+      this.position = move(this.map, this.position, direction, PLAYER_SPEED, FIXED_STEP)
     }
-    this.player.position.set(this.position.x, -this.position.y, 1)
-    this.camera.position.set(this.position.x, -this.position.y, 10)
+    this.facing = facingFrom(direction, this.facing)
+    if (moving) this.walkTime += frameSeconds
+    this.updateHeroFrame(moving)
+
+    const x = snapToPixel(this.position.x, this.pixelsPerUnit)
+    const y = snapToPixel(-this.position.y + SPRITE_LIFT, this.pixelsPerUnit)
+    this.hero.position.set(x, y, 1)
+    this.camera.position.set(x, y, 10)
     this.renderer.render(this.scene, this.camera)
     this.frame = requestAnimationFrame(this.tick)
   }
