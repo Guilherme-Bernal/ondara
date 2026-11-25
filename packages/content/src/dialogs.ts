@@ -11,7 +11,10 @@ const dialogSchema = z.object({
   opens: z.enum(['lab', 'binary', 'chapter-end']).optional(),
   /** Outro diálogo usado no lugar deste quando a condição é cumprida. */
   variant: z
-    .object({ when: z.enum(['lab-done', 'ready', 'shannon-met', 'map-done']), use: z.string() })
+    .object({
+      when: z.enum(['lab-done', 'ready', 'schrodinger-met', 'shannon-met', 'map-done']),
+      use: z.string(),
+    })
     .optional(),
 })
 

@@ -106,26 +106,39 @@ describe('useDialogStore', () => {
     expect(quest.finished).toBe(true)
   })
 
-  it('o Shannon abre o desafio na primeira conversa e depois o repete até o mapa ficar nítido', () => {
+  it('os tutores seguem a ordem: gato, minijogo de bits, explorar os quartos', () => {
     const dialog = useDialogStore()
     const journal = useJournalStore()
+    const lab = useLabStore()
     const binary = useBinaryStore()
+    dialog.open('schrodinger-intro')
+    finish(dialog)
+    dialog.open('schrodinger-intro')
+    expect(dialog.line).toContain('quarto')
+    finish(dialog)
+    lab.completed = LEVELS.map((level) => level.id)
+    journal.collect('ket')
+    dialog.open('schrodinger-intro')
+    expect(dialog.line).toContain('Ket te seguindo')
+    finish(dialog)
+
     dialog.open('shannon-intro')
     expect(dialog.line).toContain('Shannon')
     finish(dialog)
-    expect(journal.has('shannon')).toBe(true)
-    expect(binary.isOpen).toBe(true)
-    binary.close()
+    expect(binary.isOpen).toBe(false)
     dialog.open('shannon-intro')
     expect(dialog.line).toContain('desafio')
     finish(dialog)
     expect(binary.isOpen).toBe(true)
     binary.close()
+
     journal.collect('abaco-de-bits')
     dialog.open('shannon-intro')
     expect(dialog.line).toContain('Ábaco')
     finish(dialog)
     expect(binary.isOpen).toBe(false)
+    dialog.open('schrodinger-intro')
+    expect(dialog.line).toContain('Ábaco')
   })
 
   it('o prêmio do desafio entrega o Ábaco e fala do Cartógrafo', () => {

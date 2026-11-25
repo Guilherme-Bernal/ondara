@@ -130,5 +130,33 @@
     "rarity": "rare",
     "tagline": "O computador de bolso do Shannon",
     "text": "Invenção do Shannon no jogo: um computadorzinho de relés que só entende zeros e uns e desenha o minimapa do Vale. A ideia tem eco real: em 1937 o Shannon mostrou que relés ligados e desligados podem fazer lógica, a base dos computadores digitais."
+  },
+  "equacao-de-schrodinger": {
+    "name": "Equação de Schrödinger",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Como a onda quântica muda no tempo",
+    "text": "Em 1926, Erwin Schrödinger publicou a equação que descreve como o estado de um sistema quântico evolui. Ela trata partículas como ondas e é a base para calcular átomos, moléculas e circuitos quânticos."
+  },
+  "o-que-e-a-vida": {
+    "name": "O que é a vida?",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Palestras de Dublin, 1944",
+    "text": "Schrödinger deu essas palestras em Dublin e depois as publicou como livro. Ele propôs que a hereditariedade ficava num cristal sem repetição, ideia que inspirou pesquisadores do DNA."
+  },
+  "shannon-malabarista": {
+    "name": "Shannon, o malabarista",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Monociclo no Bell Labs",
+    "text": "Claude Shannon, pai da teoria da informação, andava de monociclo pelos corredores do Bell Labs e fazia malabarismo. Gostava de brincar com máquinas e jogos."
+  },
+  "maquina-inutil": {
+    "name": "Máquina inútil",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Liga, e ela mesma desliga",
+    "text": "Uma caixa que, ao ligar o interruptor, estende uma mão para desligá-lo. A ideia é de Marvin Minsky, e Shannon construiu a sua versão para a mesa dele."
   }
 }

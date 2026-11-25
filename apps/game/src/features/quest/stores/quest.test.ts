@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { stubLocalStorage } from '../../../test-storage'
+
 import { useJournalStore } from '../../journal/stores/journal'
 import { useQuestStore } from './quest'
 
@@ -22,6 +23,15 @@ describe('useQuestStore', () => {
     journal.collect('ket')
     expect(quest.objective).toContain('desafio')
     journal.collect('abaco-de-bits')
+    expect(quest.objective).toContain('Explore os quartos')
+    for (const id of [
+      'equacao-de-schrodinger',
+      'o-que-e-a-vida',
+      'shannon-malabarista',
+      'maquina-inutil',
+    ]) {
+      journal.collect(id)
+    }
     expect(quest.objective).toContain('moradores')
     for (const id of ['seu-mare', 'dona-fase', 'bit']) journal.collect(id)
     expect(quest.objective).toContain('estrada ao sul')

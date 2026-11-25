@@ -4,9 +4,13 @@
     "lines": [
       "Ah, você chegou. Ou será que ainda não? Enquanto ninguém olha, as duas coisas são verdade.",
       "Calma, é só um jeito de falar. O mundo anda instável e eu preciso de alguém com olhos novos.",
-      "Volte a falar comigo quando estiver pronto. A caixa do Ket continua fechada."
+      "Antes de qualquer coisa: no meu quarto tem uma caixa com o Ket dentro. Abra com cuidado e depois volte aqui."
     ],
-    "grantsCard": "schrodinger"
+    "grantsCard": "schrodinger",
+    "variant": {
+      "when": "schrodinger-met",
+      "use": "schrodinger-caixa"
+    }
   },
   "shannon-intro": {
     "speaker": "Shannon",
@@ -15,13 +19,12 @@
       "Eu lido com informação: tudo se reduz a perguntas de sim ou não, e cada resposta vale um bit.",
       "Um mundo que colapsa perde informação. Se você aprender a medir o que se perde, talvez aprenda a impedir.",
       "Fale com o Schrödinger também. Ele explica a parte estranha, eu fico com a parte que dá para contar.",
-      "Antes de ir: tenho um mapa do Vale que ficou todo embaçado, e só lógica binária limpa a imagem. Topa o desafio?"
+      "Mas antes, acorde o Ket na caixa do Schrödinger. Depois volte, que tenho um desafio de bits para você."
     ],
     "grantsCard": "shannon",
-    "opens": "binary",
     "variant": {
       "when": "shannon-met",
-      "use": "shannon-desafio"
+      "use": "shannon-volta"
     }
   },
   "estante-sala-1": {
@@ -43,14 +46,16 @@
     "lines": [
       "Uma onda desenhada a giz, subindo e descendo. Ao lado, letras gregas e uma frase riscada três vezes.",
       "Em 1926, o Schrödinger escreveu a equação que diz como a onda de um sistema quântico muda com o tempo."
-    ]
+    ],
+    "grantsCard": "equacao-de-schrodinger"
   },
   "sch-estante": {
     "speaker": "Estante do Schrödinger",
     "lines": [
       "Livros de física, poesia e filosofia, sem ordem nenhuma. Uma lombada pergunta: o que é a vida?",
       "Em 1944 ele deu palestras em Dublin com esse título. Elas inspiraram gente que depois estudaria o DNA."
-    ]
+    ],
+    "grantsCard": "o-que-e-a-vida"
   },
   "sch-cama": {
     "speaker": "Cama",
@@ -70,7 +75,7 @@
     "speaker": "A caixa do Ket",
     "lines": [
       "Uma caixa fechada, com um brilho roxo escapando pelas frestas. Ela vibra de leve.",
-      "Em 1935 o Schrödinger imaginou um gato numa caixa para mostrar como a superposição soa estranha fora do mundo dos átomos. Esta é a caixa do Ket.",
+      "Em 1935 o Schrödinger imaginou um gato numa caixa para mostrar como a superposição soa estranha fora do mundo dos átomos. Aqui a caixa é do Ket, e ainda não é hora de abrir.",
       "Quer tentar abrir? Cuidado: olhar para a caixa muda o que ela guarda."
     ],
     "grantsCard": "gato-de-schrodinger",
@@ -85,7 +90,8 @@
     "lines": [
       "Livros de matemática, circuitos e um manual de malabarismo.",
       "O Shannon de verdade andava de monociclo pelos corredores do Bell Labs, às vezes fazendo malabarismo."
-    ]
+    ],
+    "grantsCard": "shannon-malabarista"
   },
   "sha-quadro": {
     "speaker": "Quadro de lógica",
@@ -115,7 +121,8 @@
     "lines": [
       "Uma caixa com um único interruptor. Ao ligar, uma mãozinha de metal sai, desliga tudo e se esconde.",
       "A ideia original é do Marvin Minsky, mas o Shannon construiu a sua versão e achava graça nela."
-    ]
+    ],
+    "grantsCard": "maquina-inutil"
   },
   "sha-cama": {
     "speaker": "Cama",
@@ -385,7 +392,8 @@
   "shannon-desafio": {
     "speaker": "Shannon",
     "lines": [
-      "Voltou para o desafio? O mapa continua embaçado, e cada resposta certa limpa um pedaço."
+      "O Ket acordou! Bom sinal. Agora o desafio: meu mapa do Vale ficou embaçado, e só lógica binária limpa a imagem.",
+      "São quatro etapas: bit, números, perguntas e bytes. Cada uma limpa um pedaço."
     ],
     "opens": "binary",
     "variant": {
@@ -397,7 +405,8 @@
     "speaker": "Shannon",
     "lines": [
       "O Ábaco de Bits está no canto da tela, e o pontinho é você.",
-      "Se encontrar o rastro do Cartógrafo, me conta. Eu fico fazendo as contas daqui."
+      "Explore os quartos, o meu e o do Schrödinger: tem ideias espalhadas por todo canto.",
+      "Se encontrar o rastro do Cartógrafo, me conta."
     ]
   },
   "shannon-abaco": {
@@ -408,8 +417,49 @@
       "Olha o canto da tela: o Vale inteiro, e você é o pontinho piscando.",
       "Agora a missão. A borda do mundo está falhando, e os mapas antigos já não batem com o terreno.",
       "Quem desenhou Ondara foi o Cartógrafo. Ele sabe onde o mundo falha primeiro, mas sumiu faz tempo. Ninguém sabe se foi pela estrada do sul ou se foi medido.",
-      "Fale com o Schrödinger sobre a caixa do Ket. Depois siga a estrada ao sul e procure o rastro dele."
+      "Agora vá explorar os quartos, o meu e o do Schrödinger, que tem conhecimento por todo lado. Depois siga a estrada ao sul e procure o rastro dele."
     ],
     "grantsCard": "abaco-de-bits"
+  },
+  "schrodinger-caixa": {
+    "speaker": "Schrödinger",
+    "lines": [
+      "Já nos conhecemos, então vá ao meu quarto, ali ao lado. A caixa do Ket está esperando.",
+      "Ela só abre se você acertar as chances. Respire fundo e tente."
+    ],
+    "variant": {
+      "when": "lab-done",
+      "use": "schrodinger-gato"
+    }
+  },
+  "schrodinger-gato": {
+    "speaker": "Schrödinger",
+    "lines": [
+      "O Ket te seguindo! Está vivo e morto ao mesmo tempo, mas pelo menos acordado.",
+      "Agora fale com o Shannon. Ele tem um desafio de bits, e é a parte do mundo que dá para contar.",
+      "Depois, explore os quartos de nós dois. Tem muito conhecimento largado por lá, até em cima da cama."
+    ],
+    "variant": {
+      "when": "map-done",
+      "use": "schrodinger-explorar"
+    }
+  },
+  "schrodinger-explorar": {
+    "speaker": "Schrödinger",
+    "lines": [
+      "O Shannon te deu o Ábaco, então já dá para andar sem se perder.",
+      "Se ainda não vasculhou os quartos, vá. Cada livro e cada quadro guarda uma ideia que vai servir na estrada.",
+      "Quando estiver pronto, siga pela estrada ao sul. O Ket vai junto."
+    ]
+  },
+  "shannon-volta": {
+    "speaker": "Shannon",
+    "lines": [
+      "Já falou com o Schrödinger? A caixa do Ket está no quarto dele. Quando o gato estiver te seguindo, volte aqui."
+    ],
+    "variant": {
+      "when": "lab-done",
+      "use": "shannon-desafio"
+    }
   }
 }

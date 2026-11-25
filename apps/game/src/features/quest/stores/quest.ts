@@ -5,6 +5,13 @@ import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
 
 const STORAGE_KEY = 'ondara:quest'
+/** Cartas guardadas nos quartos dos tutores. */
+const ROOM_CARDS = [
+  'equacao-de-schrodinger',
+  'o-que-e-a-vida',
+  'shannon-malabarista',
+  'maquina-inutil',
+] as const
 /** Moradores do Vale. Conhecê-los não é obrigatório para seguir viagem. */
 const NEIGHBORS = ['seu-mare', 'dona-fase', 'bit'] as const
 
@@ -26,7 +33,7 @@ function save(finished: boolean): void {
 }
 
 /** Condições que os diálogos podem pedir (ver `variant` em @ondara/content). */
-export type Condition = 'lab-done' | 'ready' | 'shannon-met' | 'map-done'
+export type Condition = 'lab-done' | 'ready' | 'schrodinger-met' | 'shannon-met' | 'map-done'
 
 export const useQuestStore = defineStore('quest', () => {
   const journal = useJournalStore()
@@ -39,6 +46,7 @@ export const useQuestStore = defineStore('quest', () => {
   const ketAwake = computed(() => journal.has('ket'))
   /** O Shannon já entregou o Ábaco de Bits (o minimapa). */
   const mapDone = computed(() => journal.has('abaco-de-bits'))
+  const roomsExplored = computed(() => ROOM_CARDS.every((id) => journal.has(id)))
   const neighborsMet = computed(() => NEIGHBORS.every((id) => journal.has(id)))
   /** O portão da estrada sul abre quando os tutores foram vistos e o Ket está acordado. */
   const ready = computed(() => tutorsMet.value && ketAwake.value)
@@ -53,7 +61,10 @@ export const useQuestStore = defineStore('quest', () => {
     }
     if (finished.value) return 'Capítulo 1 concluído. Explore o Vale e complete o diário.'
     if (!mapDone.value) {
-      return 'Volte ao Shannon e termine o desafio de binário para limpar o mapa (opcional).'
+      return 'Fale com o Shannon e vença o desafio de bits para limpar o mapa.'
+    }
+    if (!roomsExplored.value) {
+      return 'Explore os quartos do Schrödinger e do Shannon: há conhecimento nas estantes e no quadro.'
     }
     if (!neighborsMet.value) {
       return 'Conheça os moradores do Vale (opcional) ou siga pela estrada ao sul.'
@@ -65,6 +76,8 @@ export const useQuestStore = defineStore('quest', () => {
     switch (condition) {
       case 'lab-done':
         return lab.allDone
+      case 'schrodinger-met':
+        return journal.has('schrodinger')
       case 'shannon-met':
         return journal.has('shannon')
       case 'map-done':

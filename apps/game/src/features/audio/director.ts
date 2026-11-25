@@ -114,9 +114,10 @@ export function useAudioDirector(): void {
     },
   )
   watch(
-    () => binary.feedback,
-    (feedback) => {
-      if (feedback) audio.sfx(feedback.correct ? 'correct' : 'wrong')
+    () => binary.tick,
+    () => {
+      if (binary.tone === 'good') audio.sfx('correct')
+      else if (binary.tone === 'bad') audio.sfx('wrong')
     },
   )
 }
