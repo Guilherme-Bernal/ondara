@@ -9,9 +9,9 @@ describe('useWorldStore', () => {
     setActivePinia(createPinia())
   })
 
-  it('começa na casa, no ponto padrão', () => {
+  it('começa na casa do aprendiz, no ponto padrão', () => {
     const world = useWorldStore()
-    expect(world.mapId).toBe('casa')
+    expect(world.mapId).toBe('casa-aprendiz')
     expect(world.spawn).toEqual(world.map.spawn)
   })
 
@@ -26,7 +26,7 @@ describe('useWorldStore', () => {
     const world = useWorldStore()
     world.goTo('vale', 'from-casa')
     world.reset()
-    expect(world.mapId).toBe('casa')
+    expect(world.mapId).toBe('casa-aprendiz')
   })
 
   it('as portas levam de ida e de volta', () => {

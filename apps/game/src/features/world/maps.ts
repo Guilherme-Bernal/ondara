@@ -1,5 +1,6 @@
 import { assertTriggerTargets, parseTiledMap, type WorldMap } from '@ondara/content'
 
+import casaAprendizJson from './maps/casa-aprendiz.json'
 import casaJson from './maps/casa.json'
 import schrodingerJson from './maps/quarto-schrodinger.json'
 import shannonJson from './maps/quarto-shannon.json'
@@ -7,6 +8,7 @@ import valeJson from './maps/vale.json'
 
 /** Todos os mapas do jogo, por id. Validados ao carregar, junto com as portas entre eles. */
 export const maps: ReadonlyMap<string, WorldMap> = new Map([
+  ['casa-aprendiz', parseTiledMap(casaAprendizJson)],
   ['casa', parseTiledMap(casaJson)],
   ['vale', parseTiledMap(valeJson)],
   ['quarto-schrodinger', parseTiledMap(schrodingerJson)],
@@ -15,7 +17,7 @@ export const maps: ReadonlyMap<string, WorldMap> = new Map([
 assertTriggerTargets(maps)
 
 /** O jogo começa na casa do aprendiz. */
-export const START_MAP = 'casa'
+export const START_MAP = 'casa-aprendiz'
 
 export function getMap(mapId: string): WorldMap {
   const map = maps.get(mapId)
