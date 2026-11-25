@@ -6,6 +6,7 @@ export {
   parseTiledMap,
   type NpcSpawn,
   type Point,
+  type Readable,
   type Trigger,
   type WorldMap,
 } from './world-map'

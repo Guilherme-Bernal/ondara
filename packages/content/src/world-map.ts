@@ -16,6 +16,13 @@ export interface NpcSpawn extends Point {
   readonly sprite?: string
 }
 
+/** Algo que o herói pode examinar (placa, estante, cama...). A posição é em tiles. */
+export interface Readable extends Point {
+  readonly name: string
+  /** Id do diálogo mostrado ao examinar. */
+  readonly dialog: string
+}
+
 /** Uma zona que leva a outro mapa quando o herói entra nela. Medidas em tiles. */
 export interface Trigger extends Point {
   readonly name: string
@@ -38,6 +45,7 @@ export interface WorldMap {
   /** Atalho para o ponto "default". */
   readonly spawn: Point
   readonly npcs: readonly NpcSpawn[]
+  readonly readables: readonly Readable[]
   readonly triggers: readonly Trigger[]
 }
 
@@ -123,6 +131,14 @@ export function parseTiledMap(input: unknown): WorldMap {
       }
     })
 
+  const readables = objects
+    .filter((o) => o.type === 'readable')
+    .map((o): Readable => ({
+      ...toTiles(o),
+      name: o.name,
+      dialog: requiredText(o, 'objeto', 'dialog'),
+    }))
+
   const triggers = objects
     .filter((o) => o.type === 'trigger')
     .map((o): Trigger => ({
@@ -134,7 +150,7 @@ export function parseTiledMap(input: unknown): WorldMap {
       spawn: requiredText(o, 'gatilho', 'spawn'),
     }))
 
-  return { width: map.width, height: map.height, tiles, spawns, spawn, npcs, triggers }
+  return { width: map.width, height: map.height, tiles, spawns, spawn, npcs, readables, triggers }
 }
 
 /** Garante que todo gatilho leva a um mapa que existe, em um ponto de chegada que existe. */

@@ -76,6 +76,24 @@ describe('parseTiledMap', () => {
     expect(() => parseTiledMap(tiledMap([spawn('default', 8, 8), npc]))).toThrow(/dialog/)
   })
 
+  it('lê objetos examináveis', () => {
+    const readable = {
+      name: 'quadro',
+      type: 'readable',
+      x: 24,
+      y: 8,
+      properties: [prop('dialog', 'quadro-negro')],
+    }
+    expect(parseTiledMap(tiledMap([spawn('default', 8, 8), readable])).readables).toEqual([
+      { name: 'quadro', x: 1.5, y: 0.5, dialog: 'quadro-negro' },
+    ])
+  })
+
+  it('rejeita examinável sem diálogo', () => {
+    const readable = { name: 'mudo', type: 'readable', x: 24, y: 8 }
+    expect(() => parseTiledMap(tiledMap([spawn('default', 8, 8), readable]))).toThrow(/dialog/)
+  })
+
   it('lê gatilhos com tamanho em tiles', () => {
     const trigger = {
       name: 'porta',
