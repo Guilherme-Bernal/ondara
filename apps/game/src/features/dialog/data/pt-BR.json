@@ -214,5 +214,21 @@
       "Cobertores, um cantil e um mapa dobrado, com um X na casa dos tutores.",
       "Você já sabe pra onde ir."
     ]
+  },
+  "ap-foto": {
+    "speaker": "Mural",
+    "lines": [
+      "Uma foto presa no mural: você e a sua irmã, a Lia, na feira do Vale, os dois com a cara suja de doce.",
+      "Ela estuda numa universidade em outra vila, do outro lado das colinas. Escreve de mês em mês e sempre termina a carta com a mesma frase: não pare de perguntar."
+    ],
+    "grantsCard": "lia"
+  },
+  "ap-cartas": {
+    "speaker": "Cartas",
+    "lines": [
+      "Um maço de cartas amarradas com barbante. Duas letras diferentes: seu pai e sua mãe, que trabalham em vilas distantes e só passam pelo Vale de vez em quando.",
+      "A última diz que seu pai deve passar no fim do mês, e que sua mãe está tentando convencer a caravana a parar aqui.",
+      "No rodapé, um recado: se o mundo ficar instável, as caravanas vão deixar de circular. Você relê essa parte duas vezes."
+    ]
   }
 }

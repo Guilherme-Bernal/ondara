@@ -74,5 +74,12 @@
     "rarity": "rare",
     "tagline": "O objeto do aprendiz",
     "text": "Uma lente de cristal que o aprendiz carrega num cordão. No jogo, ela deixa ver o que normalmente só existe como possibilidade, e é o que liga o herói à Grande Onda."
+  },
+  "lia": {
+    "name": "Lia",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "A irmã do aprendiz",
+    "text": "Irmã do aprendiz. Estuda numa universidade em outra vila e escreve cartas que sempre terminam com um conselho. Ninguém no Vale sabe dizer quando ela volta."
   }
 }
