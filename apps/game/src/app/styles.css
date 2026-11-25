@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #0b0a1a;
+  --color-aurora: #7c5cff;
+  --color-glow: #5ee1ff;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-void);
+  color: #e8e6ff;
+  font-family: system-ui, sans-serif;
+}
