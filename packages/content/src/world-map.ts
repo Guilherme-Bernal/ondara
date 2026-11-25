@@ -2,13 +2,29 @@ import { z } from 'zod'
 
 import { tiledMapSchema } from './tiled'
 
-/** Um NPC colocado no mapa. A posição é em tiles. */
-export interface NpcSpawn {
-  readonly name: string
+export interface Point {
   readonly x: number
   readonly y: number
+}
+
+/** Um NPC colocado no mapa. A posição é em tiles. */
+export interface NpcSpawn extends Point {
+  readonly name: string
   /** Id do diálogo que o NPC fala (ver `parseDialogs`). */
   readonly dialog: string
+  /** Aparência do NPC, quando não for a padrão. */
+  readonly sprite?: string
+}
+
+/** Uma zona que leva a outro mapa quando o herói entra nela. Medidas em tiles. */
+export interface Trigger extends Point {
+  readonly name: string
+  readonly width: number
+  readonly height: number
+  /** Id do mapa de destino. */
+  readonly target: string
+  /** Nome do ponto de chegada no mapa de destino. */
+  readonly spawn: string
 }
 
 /** Um mapa pronto para o jogo, já validado e sem detalhes do Tiled. */
@@ -17,9 +33,12 @@ export interface WorldMap {
   readonly height: number
   /** Tiles em ordem de linha, de cima para baixo. Os valores são ids de tile (0, 1, 2...). */
   readonly tiles: readonly number[]
-  /** Posição inicial do herói, em tiles. */
-  readonly spawn: { readonly x: number; readonly y: number }
+  /** Pontos de chegada, por nome. Sempre existe o ponto "default". */
+  readonly spawns: ReadonlyMap<string, Point>
+  /** Atalho para o ponto "default". */
+  readonly spawn: Point
   readonly npcs: readonly NpcSpawn[]
+  readonly triggers: readonly Trigger[]
 }
 
 export class MapError extends Error {
@@ -28,8 +47,25 @@ export class MapError extends Error {
 
 const GROUND_LAYER = 'ground'
 const OBJECT_LAYER = 'objects'
-const SPAWN_NAME = 'spawn'
-const NPC_TYPE = 'npc'
+const DEFAULT_SPAWN = 'default'
+
+interface RawObject {
+  readonly name: string
+  readonly properties: readonly { readonly name: string; readonly value: unknown }[]
+}
+
+function textProperty(object: RawObject, name: string): string | undefined {
+  const value = object.properties.find((property) => property.name === name)?.value
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+function requiredText(object: RawObject, kind: string, name: string): string {
+  const value = textProperty(object, name)
+  if (value === undefined) {
+    throw new MapError(`O ${kind} "${object.name}" precisa da propriedade de texto "${name}".`)
+  }
+  return value
+}
 
 /** Valida um JSON exportado pelo Tiled e converte para `WorldMap`. Lança `MapError` se algo estiver errado. */
 export function parseTiledMap(input: unknown): WorldMap {
@@ -58,28 +94,64 @@ export function parseTiledMap(input: unknown): WorldMap {
     return gid - firstGid
   })
 
-  const objects = map.layers.find(
-    (layer) => layer.type === 'objectgroup' && layer.name === OBJECT_LAYER,
-  )
-  const spawn =
-    objects?.type === 'objectgroup' ? objects.objects.find((o) => o.name === SPAWN_NAME) : undefined
-  if (!spawn) throw new MapError(`Falta o objeto "${SPAWN_NAME}" na camada "${OBJECT_LAYER}".`)
+  const layer = map.layers.find((l) => l.type === 'objectgroup' && l.name === OBJECT_LAYER)
+  const objects = layer?.type === 'objectgroup' ? layer.objects : []
+  const toTiles = (o: { x: number; y: number }): Point => ({
+    x: o.x / map.tilewidth,
+    y: o.y / map.tileheight,
+  })
 
-  const npcs = (objects?.type === 'objectgroup' ? objects.objects : [])
-    .filter((o) => o.type === NPC_TYPE)
+  const spawns = new Map<string, Point>(
+    objects.filter((o) => o.type === 'spawn').map((o) => [o.name, toTiles(o)]),
+  )
+  const spawn = spawns.get(DEFAULT_SPAWN)
+  if (!spawn) {
+    throw new MapError(
+      `Falta o ponto de chegada "${DEFAULT_SPAWN}" (objeto de tipo "spawn") na camada "${OBJECT_LAYER}".`,
+    )
+  }
+
+  const npcs = objects
+    .filter((o) => o.type === 'npc')
     .map((o): NpcSpawn => {
-      const dialog = o.properties.find((property) => property.name === 'dialog')?.value
-      if (typeof dialog !== 'string' || dialog === '') {
-        throw new MapError(`O NPC "${o.name}" precisa da propriedade de texto "dialog".`)
+      const sprite = textProperty(o, 'sprite')
+      return {
+        ...toTiles(o),
+        name: o.name,
+        dialog: requiredText(o, 'NPC', 'dialog'),
+        ...(sprite !== undefined && { sprite }),
       }
-      return { name: o.name, x: o.x / map.tilewidth, y: o.y / map.tileheight, dialog }
     })
 
-  return {
-    width: map.width,
-    height: map.height,
-    tiles,
-    spawn: { x: spawn.x / map.tilewidth, y: spawn.y / map.tileheight },
-    npcs,
+  const triggers = objects
+    .filter((o) => o.type === 'trigger')
+    .map((o): Trigger => ({
+      ...toTiles(o),
+      name: o.name,
+      width: o.width / map.tilewidth,
+      height: o.height / map.tileheight,
+      target: requiredText(o, 'gatilho', 'target'),
+      spawn: requiredText(o, 'gatilho', 'spawn'),
+    }))
+
+  return { width: map.width, height: map.height, tiles, spawns, spawn, npcs, triggers }
+}
+
+/** Garante que todo gatilho leva a um mapa que existe, em um ponto de chegada que existe. */
+export function assertTriggerTargets(maps: ReadonlyMap<string, WorldMap>): void {
+  for (const [mapId, map] of maps) {
+    for (const trigger of map.triggers) {
+      const target = maps.get(trigger.target)
+      if (!target) {
+        throw new MapError(
+          `O gatilho "${trigger.name}" do mapa "${mapId}" leva ao mapa "${trigger.target}", que não existe.`,
+        )
+      }
+      if (!target.spawns.has(trigger.spawn)) {
+        throw new MapError(
+          `O gatilho "${trigger.name}" do mapa "${mapId}" leva ao ponto "${trigger.spawn}", que não existe no mapa "${trigger.target}".`,
+        )
+      }
+    }
   }
 }

@@ -24,6 +24,9 @@ const objectSchema = z.object({
   type: z.string().default(''),
   x: z.number(),
   y: z.number(),
+  /** Tamanho em pixels. Pontos têm 0 x 0. */
+  width: z.number().default(0),
+  height: z.number().default(0),
   /** Propriedades personalizadas do Tiled. */
   properties: z.array(z.object({ name: z.string(), value: z.unknown() })).default([]),
 })
