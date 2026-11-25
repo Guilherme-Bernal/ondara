@@ -81,5 +81,26 @@
     "rarity": "common",
     "tagline": "A irmã do aprendiz",
     "text": "Irmã do aprendiz. Estuda numa universidade em outra vila e escreve cartas que sempre terminam com um conselho. Ninguém no Vale sabe dizer quando ela volta."
+  },
+  "superposicao": {
+    "name": "Superposição",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Duas possibilidades ao mesmo tempo",
+    "text": "Um sistema quântico pode estar numa combinação de estados, e a medição sorteia um deles segundo probabilidades. No jogo, a porta H leva um qubit de 0 para uma superposição meio a meio."
+  },
+  "interferencia": {
+    "name": "Interferência quântica",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Quando possibilidades se somam e se anulam",
+    "text": "As amplitudes de um qubit são números complexos e podem se somar ou se cancelar, como ondas no lago. Algoritmos quânticos organizam essa interferência para que as respostas erradas se anulem e a certa fique provável."
+  },
+  "ket": {
+    "name": "Ket",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "O gato dos tutores",
+    "text": "Gato do Schrödinger e dorminhoco profissional. Ninguém sabe se ele está dentro ou fora da caixa, e ele não ajuda. O nome vem da notação |ψ⟩, o ket, criada por Paul Dirac."
   }
 }
