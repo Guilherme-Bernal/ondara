@@ -57,6 +57,7 @@ export class Engine {
   private readonly input = new KeyboardInput(window, () => !this.paused)
   private readonly stepper = new FixedStep(FIXED_STEP)
   private readonly map: TileMap
+  private readonly blockers: readonly Vec2[]
   private readonly resizeObserver: ResizeObserver
   private position: Vec2
   private facing: Facing = 'down'
@@ -73,6 +74,7 @@ export class Engine {
   constructor(private readonly options: EngineOptions) {
     this.map = options.map
     this.position = options.spawn
+    this.blockers = (options.npcs ?? []).filter((npc) => npc.visible !== false)
     // Quem já nasce dentro de uma zona só a dispara depois de sair e entrar de novo.
     this.insideZoneId = zoneAt(options.spawn, options.triggers ?? [])?.id
 
@@ -156,6 +158,7 @@ export class Engine {
     this.disposables.push(geometry)
     const materials = new Map<string, THREE.MeshBasicMaterial>()
     for (const npc of this.options.npcs ?? []) {
+      if (npc.visible === false) continue
       const look = npc.sprite ?? ''
       let material = materials.get(look)
       if (!material) {
@@ -235,7 +238,7 @@ export class Engine {
         direction,
         PLAYER_SPEED,
         FIXED_STEP,
-        this.options.npcs,
+        this.blockers,
       )
     }
     this.updateTriggers()

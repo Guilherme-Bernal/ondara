@@ -10,7 +10,7 @@ import { Tile } from './tile-map'
  */
 
 export const TILE_ATLAS_COLUMNS = 4
-export const TILE_ATLAS_ROWS = 3
+export const TILE_ATLAS_ROWS = 6
 
 function random(seed: number): () => number {
   let a = seed
@@ -187,6 +187,190 @@ function drawDoor(context: CanvasRenderingContext2D, ox: number, rng: () => numb
   pixel(context, ox + 10, 9, '#e0c050')
 }
 
+function drawBed(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawFloor(context, ox, rng)
+  context.fillStyle = '#5a3a22'
+  context.fillRect(ox + 1, 1, 14, 14)
+  context.fillStyle = '#3d2615'
+  context.fillRect(ox + 1, 14, 14, 1)
+  context.fillStyle = '#f0ece0'
+  context.fillRect(ox + 3, 2, 10, 4)
+  context.fillStyle = '#2d5aa8'
+  context.fillRect(ox + 2, 7, 12, 7)
+  context.fillStyle = '#5b8ad6'
+  context.fillRect(ox + 2, 7, 12, 1)
+}
+
+function drawDesk(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawFloor(context, ox, rng)
+  context.fillStyle = '#6b4528'
+  context.fillRect(ox + 1, 3, 14, 10)
+  context.fillStyle = '#4a2f1a'
+  context.fillRect(ox + 1, 12, 14, 1)
+  context.fillStyle = '#f0ece0'
+  context.fillRect(ox + 3, 5, 5, 4)
+  context.fillRect(ox + 5, 6, 5, 4)
+  context.fillStyle = '#8a8a96'
+  for (const y of [7, 8]) context.fillRect(ox + 6, y, 3, 1)
+  pixel(context, ox + 12, 5, '#e0c050')
+  pixel(context, ox + 12, 6, '#e0c050')
+  pixel(context, ox + 12, 7, '#c8372d')
+}
+
+function drawBoard(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawWall(context, ox, rng)
+  context.fillStyle = '#6b4528'
+  context.fillRect(ox, 1, TILE_SIZE, 14)
+  context.fillStyle = '#1d3a30'
+  context.fillRect(ox, 2, TILE_SIZE, 11)
+  for (let x = 1; x < TILE_SIZE - 1; x++) {
+    pixel(context, ox + x, 7 + Math.round(2.5 * Math.sin(x * 0.9)), '#e8e8f0')
+  }
+  pixel(context, ox + 3, 11, '#e8e8f0')
+  pixel(context, ox + 4, 11, '#e8e8f0')
+  pixel(context, ox + 11, 4, '#e8e8f0')
+  pixel(context, ox + 12, 4, '#e8e8f0')
+}
+
+function drawBox(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawFloor(context, ox, rng)
+  context.fillStyle = '#4a3a5a'
+  context.fillRect(ox + 2, 4, 12, 10)
+  context.fillStyle = '#33283f'
+  context.fillRect(ox + 2, 4, 12, 2)
+  context.fillRect(ox + 2, 13, 12, 1)
+  context.fillRect(ox + 7, 6, 2, 7)
+  for (const [x, y] of [
+    [4, 8],
+    [11, 10],
+    [5, 11],
+    [12, 7],
+  ] as const) {
+    pixel(context, ox + x, y, '#c8a0e8')
+  }
+  pixel(context, ox + 8, 2, '#c8a0e8')
+  pixel(context, ox + 5, 1, '#7c5cff')
+  pixel(context, ox + 11, 2, '#7c5cff')
+}
+
+function drawMachine(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawFloor(context, ox, rng)
+  context.fillStyle = '#6a7080'
+  context.fillRect(ox + 1, 2, 14, 12)
+  context.fillStyle = '#4a5060'
+  context.fillRect(ox + 1, 13, 14, 1)
+  context.fillRect(ox + 1, 2, 14, 1)
+  context.fillStyle = '#2a2f3a'
+  context.fillRect(ox + 3, 4, 6, 5)
+  context.fillStyle = '#e0c050'
+  context.fillRect(ox + 4, 5, 1, 3)
+  context.fillRect(ox + 6, 6, 2, 1)
+  pixel(context, ox + 11, 4, '#3f9a5a')
+  pixel(context, ox + 13, 4, '#c8372d')
+  context.fillStyle = '#2a2f3a'
+  context.fillRect(ox + 11, 7, 3, 5)
+  context.fillStyle = '#c8372d'
+  context.fillRect(ox + 12, 6, 1, 3)
+}
+
+function drawFlower(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  const colors = ['#e86aa8', '#f0d050', '#f0f0f0', '#a070e8']
+  for (let i = 0; i < 5; i++) {
+    const x = ox + 2 + Math.floor(rng() * 11)
+    const y = 2 + Math.floor(rng() * 11)
+    pixel(context, x, y, colors.at(i % colors.length) ?? '#fff')
+    pixel(context, x, y + 1, '#2f6a36')
+  }
+}
+
+function drawFence(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  context.fillStyle = '#8a6038'
+  context.fillRect(ox, 5, TILE_SIZE, 2)
+  context.fillRect(ox, 10, TILE_SIZE, 2)
+  context.fillStyle = '#6b4528'
+  context.fillRect(ox + 1, 3, 2, 12)
+  context.fillRect(ox + 13, 3, 2, 12)
+}
+
+function drawSand(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#d8c08a')
+  speckle(context, ox, rng, ['#cdb27a', '#e4cf9c', '#b89c62'], 36)
+}
+
+function drawDock(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawWater(context, ox, rng)
+  context.fillStyle = '#8a6038'
+  context.fillRect(ox, 1, TILE_SIZE, 14)
+  context.fillStyle = '#5e4026'
+  for (const y of [1, 5, 9, 13]) context.fillRect(ox, y, TILE_SIZE, 1)
+  for (const [x, y] of [
+    [3, 3],
+    [11, 7],
+    [5, 11],
+  ] as const) {
+    pixel(context, ox + x, y, '#3d2615')
+  }
+}
+
+function drawSign(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  context.fillStyle = '#5a3a22'
+  context.fillRect(ox + 7, 9, 2, 6)
+  context.fillStyle = '#c8a46a'
+  context.fillRect(ox + 2, 2, 12, 8)
+  context.fillStyle = '#7a5a30'
+  context.fillRect(ox + 2, 9, 12, 1)
+  context.fillStyle = '#4a2f1a'
+  for (const y of [4, 6]) context.fillRect(ox + 4, y, 8, 1)
+}
+
+function drawWell(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  context.fillStyle = '#8a8a96'
+  context.fillRect(ox + 2, 7, 12, 8)
+  context.fillStyle = '#6a6a76'
+  context.fillRect(ox + 2, 14, 12, 1)
+  context.fillStyle = '#1d3a6b'
+  context.fillRect(ox + 4, 8, 8, 4)
+  context.fillStyle = '#5a3a22'
+  context.fillRect(ox + 2, 1, 1, 7)
+  context.fillRect(ox + 13, 1, 1, 7)
+  context.fillStyle = '#8a3b2e'
+  context.fillRect(ox + 1, 0, 14, 3)
+}
+
+function drawBush(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  for (let y = 4; y < 15; y++) {
+    for (let x = 1; x < 15; x++) {
+      const d = Math.hypot(x - 7.5, (y - 9.5) * 1.3)
+      if (d < 6.2) pixel(context, ox + x, y, d > 5 ? '#17472b' : '#2f8a4c')
+    }
+  }
+  for (const [x, y] of [
+    [5, 8],
+    [10, 10],
+    [7, 12],
+  ] as const) {
+    pixel(context, ox + x, y, '#c8372d')
+  }
+}
+
+function drawLamp(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawGrass(context, ox, rng)
+  context.fillStyle = '#2a2f3a'
+  context.fillRect(ox + 7, 6, 2, 9)
+  context.fillRect(ox + 5, 14, 6, 1)
+  context.fillStyle = '#e0c050'
+  context.fillRect(ox + 5, 1, 6, 5)
+  context.fillStyle = '#fff0a0'
+  context.fillRect(ox + 6, 2, 4, 3)
+  context.fillStyle = '#2a2f3a'
+  context.fillRect(ox + 5, 0, 6, 1)
+}
+
 /** Atlas de tiles na ordem dos ids de `Tile`. */
 export function createTileTexture(): THREE.CanvasTexture {
   const context = createContext(TILE_SIZE * TILE_ATLAS_COLUMNS, TILE_SIZE * TILE_ATLAS_ROWS)
@@ -202,6 +386,19 @@ export function createTileTexture(): THREE.CanvasTexture {
     [Tile.Roof]: drawRoof,
     [Tile.HouseWall]: drawHouseWall,
     [Tile.Door]: drawDoor,
+    [Tile.Bed]: drawBed,
+    [Tile.Desk]: drawDesk,
+    [Tile.Board]: drawBoard,
+    [Tile.Box]: drawBox,
+    [Tile.Machine]: drawMachine,
+    [Tile.Flower]: drawFlower,
+    [Tile.Fence]: drawFence,
+    [Tile.Sand]: drawSand,
+    [Tile.Dock]: drawDock,
+    [Tile.Sign]: drawSign,
+    [Tile.Well]: drawWell,
+    [Tile.Bush]: drawBush,
+    [Tile.Lamp]: drawLamp,
   }
   for (const [key, draw] of Object.entries(drawers)) {
     const id = Number(key)
@@ -311,9 +508,39 @@ export function createHeroTexture(): THREE.CanvasTexture {
   return pixelTexture(context.canvas)
 }
 
+const MARE_PALETTE: Palette = {
+  skin: '#c89870',
+  hair: '#d8d8d0',
+  tunic: '#c8a02d',
+  scarf: '#5b8ad6',
+  lens: '#c89870',
+  boots: '#3a4a2a',
+}
+
+const FASE_PALETTE: Palette = {
+  skin: '#e8c2a0',
+  hair: '#8a4a3a',
+  tunic: '#3f9a5a',
+  scarf: '#e8e8f0',
+  lens: '#e8c2a0',
+  boots: '#5a3a22',
+}
+
+const BIT_PALETTE: Palette = {
+  skin: '#f0c9a0',
+  hair: '#2a1c12',
+  tunic: '#e07a30',
+  scarf: '#7c5cff',
+  lens: '#f0c9a0',
+  boots: '#2a1c12',
+}
+
 const NPC_PALETTES: ReadonlyMap<string, Palette> = new Map([
   ['schrodinger', NPC_PALETTE],
   ['shannon', SHANNON_PALETTE],
+  ['mare', MARE_PALETTE],
+  ['fase', FASE_PALETTE],
+  ['bit', BIT_PALETTE],
 ])
 
 /** Textura de um NPC parado, olhando para baixo. `look` escolhe a aparência. */

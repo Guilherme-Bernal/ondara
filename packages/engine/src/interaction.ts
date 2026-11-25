@@ -7,6 +7,8 @@ export interface Npc {
   readonly y: number
   /** Aparência do NPC, quando não for a padrão. */
   readonly sprite?: string
+  /** Falso para algo que só se examina (não aparece e não bloqueia). Padrão: verdadeiro. */
+  readonly visible?: boolean
 }
 
 /** Uma zona retangular do mapa (canto superior esquerdo e tamanho, em tiles). */

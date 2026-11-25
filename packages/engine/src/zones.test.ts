@@ -25,4 +25,21 @@ describe('tiles sólidos', () => {
     expect(isSolid(map, 1, 0)).toBe(false)
     expect(isSolid(map, 2, 0)).toBe(false)
   })
+
+  it('móveis bloqueiam', () => {
+    const furniture = [Tile.Bed, Tile.Desk, Tile.Board, Tile.Box, Tile.Machine]
+    const room = { width: furniture.length, height: 1, tiles: furniture }
+    furniture.forEach((_, x) => {
+      expect(isSolid(room, x, 0)).toBe(true)
+    })
+  })
+
+  it('decoração do Vale: cerca, placa, poço, arbusto e lampião bloqueiam; flor, areia e doca não', () => {
+    const solid = [Tile.Fence, Tile.Sign, Tile.Well, Tile.Bush, Tile.Lamp]
+    const open = [Tile.Flower, Tile.Sand, Tile.Dock]
+    const strip = { width: 8, height: 1, tiles: [...solid, ...open] }
+    for (let x = 0; x < strip.width; x++) {
+      expect(isSolid(strip, x, 0)).toBe(x < solid.length)
+    }
+  })
 })

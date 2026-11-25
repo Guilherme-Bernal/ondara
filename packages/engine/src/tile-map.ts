@@ -11,6 +11,19 @@ export const Tile = {
   Roof: 8,
   HouseWall: 9,
   Door: 10,
+  Bed: 11,
+  Desk: 12,
+  Board: 13,
+  Box: 14,
+  Machine: 15,
+  Flower: 16,
+  Fence: 17,
+  Sand: 18,
+  Dock: 19,
+  Sign: 20,
+  Well: 21,
+  Bush: 22,
+  Lamp: 23,
 } as const
 
 /** Id de tile vindo dos dados do mapa. Os nomes conhecidos estão em `Tile`. */
@@ -30,6 +43,16 @@ const SOLID: ReadonlySet<TileId> = new Set<TileId>([
   Tile.Bookshelf,
   Tile.Roof,
   Tile.HouseWall,
+  Tile.Bed,
+  Tile.Desk,
+  Tile.Board,
+  Tile.Box,
+  Tile.Machine,
+  Tile.Fence,
+  Tile.Sign,
+  Tile.Well,
+  Tile.Bush,
+  Tile.Lamp,
 ])
 
 export function tileAt(map: TileMap, x: number, y: number): TileId | undefined {
