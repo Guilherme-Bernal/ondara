@@ -10,7 +10,7 @@ import { Tile } from './tile-map'
  */
 
 export const TILE_ATLAS_COLUMNS = 4
-export const TILE_ATLAS_ROWS = 6
+export const TILE_ATLAS_ROWS = 7
 
 function random(seed: number): () => number {
   let a = seed
@@ -371,6 +371,40 @@ function drawLamp(context: CanvasRenderingContext2D, ox: number, rng: () => numb
   context.fillRect(ox + 5, 0, 6, 1)
 }
 
+function drawSoil(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#6b4426')
+  speckle(context, ox, rng, ['#5a3a22', '#7a5030', '#4a2f1a'], 30)
+  context.fillStyle = '#4f3320'
+  for (const y of [3, 8, 13]) context.fillRect(ox, y, TILE_SIZE, 1)
+}
+
+function drawCrop(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawSoil(context, ox, rng)
+  context.fillStyle = '#8a6a3a'
+  context.fillRect(ox + 7, 1, 1, 14)
+  context.fillStyle = '#2f7a3a'
+  context.fillRect(ox + 3, 4, 10, 8)
+  context.fillStyle = '#3f9a4a'
+  for (const [x, y] of [
+    [4, 5],
+    [8, 4],
+    [11, 7],
+    [5, 9],
+  ] as const) {
+    context.fillRect(ox + x, y, 2, 2)
+  }
+  for (const [x, y] of [
+    [4, 8],
+    [9, 6],
+    [7, 10],
+    [11, 10],
+  ] as const) {
+    context.fillStyle = '#d6382b'
+    context.fillRect(ox + x, y, 2, 2)
+    pixel(context, ox + x, y, '#ff7a6a')
+  }
+}
+
 /** Atlas de tiles na ordem dos ids de `Tile`. */
 export function createTileTexture(): THREE.CanvasTexture {
   const context = createContext(TILE_SIZE * TILE_ATLAS_COLUMNS, TILE_SIZE * TILE_ATLAS_ROWS)
@@ -399,6 +433,8 @@ export function createTileTexture(): THREE.CanvasTexture {
     [Tile.Well]: drawWell,
     [Tile.Bush]: drawBush,
     [Tile.Lamp]: drawLamp,
+    [Tile.Crop]: drawCrop,
+    [Tile.Soil]: drawSoil,
   }
   for (const [key, draw] of Object.entries(drawers)) {
     const id = Number(key)

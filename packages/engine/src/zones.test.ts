@@ -34,10 +34,10 @@ describe('tiles sólidos', () => {
     })
   })
 
-  it('decoração do Vale: cerca, placa, poço, arbusto e lampião bloqueiam; flor, areia e doca não', () => {
-    const solid = [Tile.Fence, Tile.Sign, Tile.Well, Tile.Bush, Tile.Lamp]
-    const open = [Tile.Flower, Tile.Sand, Tile.Dock]
-    const strip = { width: 8, height: 1, tiles: [...solid, ...open] }
+  it('decoração do Vale: cerca, placa, poço, arbusto, lampião e tomateiro bloqueiam; flor, areia, doca e terra não', () => {
+    const solid = [Tile.Fence, Tile.Sign, Tile.Well, Tile.Bush, Tile.Lamp, Tile.Crop]
+    const open = [Tile.Flower, Tile.Sand, Tile.Dock, Tile.Soil]
+    const strip = { width: solid.length + open.length, height: 1, tiles: [...solid, ...open] }
     for (let x = 0; x < strip.width; x++) {
       expect(isSolid(strip, x, 0)).toBe(x < solid.length)
     }
