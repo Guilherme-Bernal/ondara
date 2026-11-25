@@ -5,6 +5,8 @@ import DialogBox from '../features/dialog/DialogBox.vue'
 import { useDialogStore } from '../features/dialog/stores/dialog'
 import { useGameStore } from '../features/game/stores/game'
 import CardToast from '../features/journal/CardToast.vue'
+import LabPanel from '../features/lab/LabPanel.vue'
+import { useLabStore } from '../features/lab/stores/lab'
 import JournalPanel from '../features/journal/JournalPanel.vue'
 import { useJournalStore } from '../features/journal/stores/journal'
 import GameCanvas from '../features/world/GameCanvas.vue'
@@ -13,15 +15,23 @@ import { useWorldStore } from '../features/world/stores/world'
 const game = useGameStore()
 const dialog = useDialogStore()
 const journal = useJournalStore()
+const lab = useLabStore()
 const world = useWorldStore()
 
 function backToTitle(): void {
+  lab.close()
   game.backToTitle()
   world.reset()
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.code === 'KeyJ' && !event.repeat && game.phase === 'playing' && !dialog.isOpen) {
+  if (
+    event.code === 'KeyJ' &&
+    !event.repeat &&
+    game.phase === 'playing' &&
+    !dialog.isOpen &&
+    !lab.isOpen
+  ) {
     journal.toggle()
   }
 }
@@ -50,6 +60,7 @@ onBeforeUnmount(() => {
       <GameCanvas :key="world.mapId" />
       <DialogBox v-if="dialog.isOpen" />
       <JournalPanel v-if="journal.isOpen" />
+      <LabPanel v-if="lab.isOpen" />
       <CardToast />
       <div class="absolute top-4 left-4 z-10 flex gap-2">
         <button class="rounded bg-black/50 px-3 py-1 text-sm" @click="backToTitle()">Voltar</button>

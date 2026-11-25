@@ -4,11 +4,13 @@ import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useJournalStore } from '../journal/stores/journal'
+import { useLabStore } from '../lab/stores/lab'
 import { useWorldStore } from './stores/world'
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const dialog = useDialogStore()
 const journal = useJournalStore()
+const lab = useLabStore()
 const world = useWorldStore()
 const { map } = world
 const interactables = [...map.npcs, ...map.readables]
@@ -43,7 +45,7 @@ onMounted(() => {
 })
 
 watch(
-  () => dialog.isOpen || journal.isOpen,
+  () => dialog.isOpen || journal.isOpen || lab.isOpen,
   (paused) => {
     engine?.setPaused(paused)
   },
@@ -53,6 +55,7 @@ onBeforeUnmount(() => {
   engine?.dispose()
   dialog.reset()
   journal.close()
+  lab.close()
 })
 </script>
 
@@ -60,7 +63,7 @@ onBeforeUnmount(() => {
   <div class="fade-in relative h-full w-full">
     <canvas ref="canvas" class="block h-full w-full" />
     <p
-      v-if="dialog.nearby && !dialog.isOpen && !journal.isOpen"
+      v-if="dialog.nearby && !dialog.isOpen && !journal.isOpen && !lab.isOpen"
       class="absolute bottom-8 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-sm"
     >
       <span class="text-glow font-bold">E</span> ·

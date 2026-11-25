@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useJournalStore } from '../../journal/stores/journal'
+import { useLabStore } from '../../lab/stores/lab'
 import { useDialogStore } from './dialog'
 
 describe('useDialogStore', () => {
@@ -55,6 +56,17 @@ describe('useDialogStore', () => {
     dialog.next()
     dialog.next()
     expect(journal.has('schrodinger')).toBe(true)
+  })
+
+  it('abre o laboratório ao terminar a conversa da caixa do Ket', () => {
+    const dialog = useDialogStore()
+    const lab = useLabStore()
+    dialog.open('sch-caixa')
+    dialog.close()
+    expect(lab.isOpen).toBe(false)
+    dialog.open('sch-caixa')
+    while (dialog.isOpen) dialog.next()
+    expect(lab.isOpen).toBe(true)
   })
 
   it('usa o rodapé por padrão', () => {

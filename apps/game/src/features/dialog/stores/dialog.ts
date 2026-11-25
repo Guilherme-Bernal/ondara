@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 
 import { useJournalStore } from '../../journal/stores/journal'
+import { useLabStore } from '../../lab/stores/lab'
 import { dialogs } from '../dialogs'
 
 export const useDialogStore = defineStore('dialog', () => {
@@ -35,8 +36,10 @@ export const useDialogStore = defineStore('dialog', () => {
       index.value++
       return
     }
-    if (active.value.grantsCard !== undefined) useJournalStore().collect(active.value.grantsCard)
+    const { grantsCard, opens } = active.value
+    if (grantsCard !== undefined) useJournalStore().collect(grantsCard)
     close()
+    if (opens === 'lab') useLabStore().open()
   }
 
   function reset(): void {

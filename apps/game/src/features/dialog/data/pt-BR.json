@@ -64,9 +64,11 @@
     "speaker": "A caixa do Ket",
     "lines": [
       "Uma caixa fechada, com um brilho roxo escapando pelas frestas. Ela vibra de leve.",
-      "Em 1935 o Schrödinger imaginou um gato numa caixa para mostrar como a superposição soa estranha fora do mundo dos átomos. Aqui a caixa é do Ket, e ainda não é hora de abrir."
+      "Em 1935 o Schrödinger imaginou um gato numa caixa para mostrar como a superposição soa estranha fora do mundo dos átomos. Esta é a caixa do Ket.",
+      "Quer tentar abrir? Cuidado: olhar para a caixa muda o que ela guarda."
     ],
-    "grantsCard": "gato-de-schrodinger"
+    "grantsCard": "gato-de-schrodinger",
+    "opens": "lab"
   },
   "sha-estante": {
     "speaker": "Estante do Shannon",
