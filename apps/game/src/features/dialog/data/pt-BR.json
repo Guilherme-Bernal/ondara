@@ -7,5 +7,15 @@
       "Volte a falar comigo quando estiver pronto. A caixa do Ket continua fechada."
     ],
     "grantsCard": "schrodinger"
+  },
+  "shannon-intro": {
+    "speaker": "Shannon",
+    "lines": [
+      "Então é você. Eu sou o Shannon. Prazer, mesmo que o Schrödinger já tenha falado demais.",
+      "Eu lido com informação: tudo se reduz a perguntas de sim ou não, e cada resposta vale um bit.",
+      "Um mundo que colapsa perde informação. Se você aprender a medir o que se perde, talvez aprenda a impedir.",
+      "Fale com o Schrödinger também. Ele explica a parte estranha, eu fico com a parte que dá para contar."
+    ],
+    "grantsCard": "shannon"
   }
 }

@@ -6,5 +6,13 @@
     "lifespan": "1887–1961",
     "tagline": "O físico da equação de onda",
     "text": "Físico austríaco. Em 1926 propôs a equação que descreve como a função de onda de um sistema quântico evolui no tempo. Recebeu o Nobel de Física em 1933, dividido com Paul Dirac. No jogo, ele é um dos tutores do aprendiz."
+  },
+  "shannon": {
+    "name": "Claude Shannon",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1916–2001",
+    "tagline": "O pai da teoria da informação",
+    "text": "Matemático e engenheiro americano. Em 1948 publicou “A Mathematical Theory of Communication”, que fundou a teoria da informação e popularizou o bit como unidade de informação. No jogo, é um dos tutores do aprendiz."
   }
 }
