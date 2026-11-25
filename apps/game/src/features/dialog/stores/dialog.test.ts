@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { useJournalStore } from '../../journal/stores/journal'
 import { useDialogStore } from './dialog'
 
 describe('useDialogStore', () => {
@@ -40,5 +41,25 @@ describe('useDialogStore', () => {
     dialog.reset()
     expect(dialog.isOpen).toBe(false)
     expect(dialog.nearby).toBeUndefined()
+  })
+
+  it('entrega a carta ao terminar o diálogo, mas não ao fechar no meio', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    dialog.open('schrodinger-intro')
+    dialog.next()
+    dialog.close()
+    expect(journal.has('schrodinger')).toBe(false)
+    dialog.open('schrodinger-intro')
+    dialog.next()
+    dialog.next()
+    dialog.next()
+    expect(journal.has('schrodinger')).toBe(true)
+  })
+
+  it('usa tela cheia para personagens importantes', () => {
+    const dialog = useDialogStore()
+    dialog.open('schrodinger-intro')
+    expect(dialog.style).toBe('fullscreen')
   })
 })

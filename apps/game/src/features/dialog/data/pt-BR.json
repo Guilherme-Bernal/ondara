@@ -5,6 +5,8 @@
       "Ah, você chegou. Ou será que ainda não? Enquanto ninguém olha, as duas coisas são verdade.",
       "Calma, é só um jeito de falar. O mundo anda instável e eu preciso de alguém com olhos novos.",
       "Volte a falar comigo quando estiver pronto. A caixa do Ket continua fechada."
-    ]
+    ],
+    "style": "fullscreen",
+    "grantsCard": "schrodinger"
   }
 }

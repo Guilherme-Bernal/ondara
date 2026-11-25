@@ -2,6 +2,7 @@ import type { Dialog } from '@ondara/content'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 
+import { useJournalStore } from '../../journal/stores/journal'
 import { dialogs } from '../dialogs'
 
 export const useDialogStore = defineStore('dialog', () => {
@@ -12,6 +13,7 @@ export const useDialogStore = defineStore('dialog', () => {
 
   const isOpen = computed(() => active.value !== undefined)
   const speaker = computed(() => active.value?.speaker)
+  const style = computed(() => active.value?.style ?? 'footer')
   const line = computed(() => active.value?.lines.at(index.value))
 
   function open(dialogId: string): void {
@@ -26,11 +28,15 @@ export const useDialogStore = defineStore('dialog', () => {
     index.value = 0
   }
 
-  /** Avança para a próxima fala e fecha o diálogo depois da última. */
+  /** Avança para a próxima fala. Depois da última, entrega a carta do diálogo (se houver) e fecha. */
   function next(): void {
     if (!active.value) return
-    if (index.value + 1 >= active.value.lines.length) close()
-    else index.value++
+    if (index.value + 1 < active.value.lines.length) {
+      index.value++
+      return
+    }
+    if (active.value.grantsCard !== undefined) useJournalStore().collect(active.value.grantsCard)
+    close()
   }
 
   function reset(): void {
@@ -38,5 +44,5 @@ export const useDialogStore = defineStore('dialog', () => {
     nearby.value = undefined
   }
 
-  return { nearby, isOpen, speaker, line, open, next, close, reset }
+  return { nearby, isOpen, speaker, style, line, open, next, close, reset }
 })
