@@ -57,9 +57,9 @@ describe('useDialogStore', () => {
     expect(journal.has('schrodinger')).toBe(true)
   })
 
-  it('usa tela cheia para personagens importantes', () => {
+  it('usa o rodapé por padrão', () => {
     const dialog = useDialogStore()
     dialog.open('schrodinger-intro')
-    expect(dialog.style).toBe('fullscreen')
+    expect(dialog.style).toBe('footer')
   })
 })
