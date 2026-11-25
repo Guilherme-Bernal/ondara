@@ -10,7 +10,7 @@ import { Tile } from './tile-map'
  */
 
 export const TILE_ATLAS_COLUMNS = 4
-export const TILE_ATLAS_ROWS = 1
+export const TILE_ATLAS_ROWS = 3
 
 function random(seed: number): () => number {
   let a = seed
@@ -95,6 +95,98 @@ function drawTree(context: CanvasRenderingContext2D, ox: number, rng: () => numb
   }
 }
 
+function drawFloor(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#8a5a3a')
+  speckle(context, ox, rng, ['#7c4f31', '#965f3e'], 24)
+  context.fillStyle = '#6e4528'
+  for (const y of [3, 7, 11, 15]) context.fillRect(ox, y, TILE_SIZE, 1)
+  context.fillRect(ox + 5, 0, 1, 3)
+  context.fillRect(ox + 11, 4, 1, 3)
+  context.fillRect(ox + 3, 8, 1, 3)
+  context.fillRect(ox + 9, 12, 1, 3)
+}
+
+function drawWall(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#4a4a58')
+  speckle(context, ox, rng, ['#42424f', '#52525f'], 20)
+  context.fillStyle = '#33333f'
+  for (const y of [0, 5, 10, 15]) context.fillRect(ox, y, TILE_SIZE, 1)
+  for (const [x, y] of [
+    [4, 1],
+    [12, 1],
+    [8, 6],
+    [0, 6],
+    [4, 11],
+    [12, 11],
+  ] as const) {
+    context.fillRect(ox + x, y, 1, 4)
+  }
+}
+
+function drawBookshelf(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#5a3a22')
+  context.fillStyle = '#3d2615'
+  for (const y of [0, 5, 10, 15]) context.fillRect(ox, y, TILE_SIZE, 1)
+  const colors = ['#c8372d', '#2d6bc8', '#c8a02d', '#3f9a5a', '#8a4bc8']
+  for (const top of [1, 6, 11]) {
+    for (let x = 1; x < TILE_SIZE - 1; x += 2) {
+      const color = colors.at(Math.floor(rng() * colors.length)) ?? '#fff'
+      const height = 3 + Math.floor(rng() * 2)
+      context.fillStyle = color
+      context.fillRect(ox + x, top + (4 - height), 2, height)
+    }
+  }
+}
+
+function drawRug(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#6a3d8f')
+  speckle(context, ox, rng, ['#5f3582', '#74459a'], 20)
+  context.fillStyle = '#c8a0e8'
+  context.fillRect(ox + 2, 2, 12, 1)
+  context.fillRect(ox + 2, 13, 12, 1)
+  context.fillRect(ox + 2, 2, 1, 12)
+  context.fillRect(ox + 13, 2, 1, 12)
+  pixel(context, ox + 8, 8, '#e8d0f8')
+}
+
+function drawRoof(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#8a3b2e')
+  speckle(context, ox, rng, ['#7c3328', '#98443a'], 20)
+  context.fillStyle = '#6b2b20'
+  for (const y of [3, 7, 11, 15]) context.fillRect(ox, y, TILE_SIZE, 1)
+  for (const [x, y] of [
+    [4, 0],
+    [12, 0],
+    [8, 4],
+    [0, 4],
+    [4, 8],
+    [12, 8],
+    [8, 12],
+    [0, 12],
+  ] as const) {
+    context.fillRect(ox + x, y, 1, 3)
+  }
+}
+
+function drawHouseWall(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  fill(context, ox, '#d8c9a8')
+  speckle(context, ox, rng, ['#cfc09e', '#e0d2b2'], 16)
+  context.fillStyle = '#a89878'
+  context.fillRect(ox, 0, 1, TILE_SIZE)
+  context.fillRect(ox + 15, 0, 1, TILE_SIZE)
+  context.fillRect(ox, 15, TILE_SIZE, 1)
+}
+
+function drawDoor(context: CanvasRenderingContext2D, ox: number, rng: () => number): void {
+  drawHouseWall(context, ox, rng)
+  context.fillStyle = '#5a3a22'
+  context.fillRect(ox + 3, 2, 10, 14)
+  context.fillStyle = '#3d2615'
+  context.fillRect(ox + 3, 2, 10, 1)
+  context.fillRect(ox + 8, 3, 1, 13)
+  pixel(context, ox + 10, 9, '#e0c050')
+}
+
 /** Atlas de tiles na ordem dos ids de `Tile`. */
 export function createTileTexture(): THREE.CanvasTexture {
   const context = createContext(TILE_SIZE * TILE_ATLAS_COLUMNS, TILE_SIZE * TILE_ATLAS_ROWS)
@@ -103,13 +195,24 @@ export function createTileTexture(): THREE.CanvasTexture {
     [Tile.Tree]: drawTree,
     [Tile.Water]: drawWater,
     [Tile.Path]: drawPath,
+    [Tile.Floor]: drawFloor,
+    [Tile.Wall]: drawWall,
+    [Tile.Bookshelf]: drawBookshelf,
+    [Tile.Rug]: drawRug,
+    [Tile.Roof]: drawRoof,
+    [Tile.HouseWall]: drawHouseWall,
+    [Tile.Door]: drawDoor,
   }
-  for (const [id, draw] of Object.entries(drawers)) {
-    draw(context, Number(id) * TILE_SIZE, random(1000 + Number(id)))
+  for (const [key, draw] of Object.entries(drawers)) {
+    const id = Number(key)
+    const column = id % TILE_ATLAS_COLUMNS
+    const row = Math.floor(id / TILE_ATLAS_COLUMNS)
+    const cell = createContext(TILE_SIZE, TILE_SIZE)
+    draw(cell, 0, random(1000 + id))
+    context.drawImage(cell.canvas, column * TILE_SIZE, row * TILE_SIZE)
   }
   return pixelTexture(context.canvas)
 }
-
 const FACINGS: readonly Facing[] = ['down', 'up', 'left', 'right']
 
 interface Palette {
@@ -127,6 +230,15 @@ const HERO_PALETTE: Palette = {
   tunic: '#2d3a6b',
   scarf: '#c8372d',
   lens: '#5ee1ff',
+  boots: '#2a1c12',
+}
+
+const SHANNON_PALETTE: Palette = {
+  skin: '#e8c2a0',
+  hair: '#2a2a30',
+  tunic: '#3b6b5a',
+  scarf: '#e0c050',
+  lens: '#dcdcdc',
   boots: '#2a1c12',
 }
 
@@ -199,10 +311,15 @@ export function createHeroTexture(): THREE.CanvasTexture {
   return pixelTexture(context.canvas)
 }
 
-/** Textura de um NPC parado, olhando para baixo. */
-export function createNpcTexture(): THREE.CanvasTexture {
+const NPC_PALETTES: ReadonlyMap<string, Palette> = new Map([
+  ['schrodinger', NPC_PALETTE],
+  ['shannon', SHANNON_PALETTE],
+])
+
+/** Textura de um NPC parado, olhando para baixo. `look` escolhe a aparência. */
+export function createNpcTexture(look?: string): THREE.CanvasTexture {
   const context = createContext(TILE_SIZE, TILE_SIZE)
-  drawHero(context, 0, 0, 'down', 0, NPC_PALETTE)
+  drawHero(context, 0, 0, 'down', 0, NPC_PALETTES.get(look ?? '') ?? NPC_PALETTE)
   return pixelTexture(context.canvas)
 }
 

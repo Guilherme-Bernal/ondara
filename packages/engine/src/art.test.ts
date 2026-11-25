@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { TILE_SIZE, uvRect } from './atlas'
 import { facingFrom, walkFrame } from './sprite-animation'
-import { integerZoom, snapToPixel } from './view'
+import { clampCamera, integerZoom, snapToPixel } from './view'
 
 describe('uvRect', () => {
   it('cobre a célula certa do atlas, de cima para baixo', () => {
@@ -51,5 +51,15 @@ describe('view', () => {
 
   it('alinha à grade de pixels', () => {
     expect(snapToPixel(1.04, 16)).toBeCloseTo(1.0625)
+  })
+
+  it('trava a câmera dentro do mapa', () => {
+    expect(clampCamera(1, 5, 40)).toBe(5)
+    expect(clampCamera(39, 5, 40)).toBe(35)
+    expect(clampCamera(20, 5, 40)).toBe(20)
+  })
+
+  it('centraliza mapas menores que a tela', () => {
+    expect(clampCamera(1, 8, 10)).toBe(5)
   })
 })

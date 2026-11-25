@@ -14,3 +14,12 @@ export function integerZoom(
 export function snapToPixel(value: number, pixelsPerUnit: number): number {
   return Math.round(value * pixelsPerUnit) / pixelsPerUnit
 }
+
+/**
+ * Centro da câmera em um eixo, sem mostrar o que está fora do mapa. Se o mapa
+ * cabe inteiro na tela, ele fica centralizado.
+ */
+export function clampCamera(center: number, halfView: number, mapSize: number): number {
+  if (mapSize <= halfView * 2) return mapSize / 2
+  return Math.min(Math.max(center, halfView), mapSize - halfView)
+}

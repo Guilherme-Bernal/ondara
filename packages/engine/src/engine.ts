@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { TILE_SIZE, uvRect } from './atlas'
 import { FixedStep } from './fixed-step'
-import { nearestNpc, type Npc } from './interaction'
+import { nearestNpc, zoneAt, type Npc, type Zone } from './interaction'
 import { KeyboardInput } from './input'
 import { move, type Vec2 } from './movement'
 import {
@@ -21,7 +21,7 @@ import {
   type Facing,
 } from './sprite-animation'
 import type { TileMap } from './tile-map'
-import { integerZoom, snapToPixel } from './view'
+import { clampCamera, integerZoom, snapToPixel } from './view'
 
 /** Quantos tiles queremos ver na altura da tela (o zoom inteiro se aproxima disso). */
 const TARGET_TILES_HIGH = 12
@@ -35,6 +35,9 @@ export interface EngineOptions {
   readonly map: TileMap
   readonly spawn: Vec2
   readonly npcs?: readonly Npc[]
+  /** Zonas que disparam `onTrigger` quando o herói entra nelas. */
+  readonly triggers?: readonly Zone[]
+  readonly onTrigger?: (zoneId: string) => void
   /** Chamado quando o herói chega perto de um NPC (id) ou se afasta (undefined). */
   readonly onNearbyChange?: (npcId: string | undefined) => void
   /** Chamado quando o jogador aperta E ou Enter perto de um NPC. */
@@ -60,13 +63,18 @@ export class Engine {
   private walkTime = 0
   private paused = false
   private nearbyId: string | undefined
+  private insideZoneId: string | undefined
   private pixelsPerUnit = TILE_SIZE
+  private halfWidth = 1
+  private halfHeight = 1
   private lastTime = 0
   private frame = 0
 
   constructor(private readonly options: EngineOptions) {
     this.map = options.map
     this.position = options.spawn
+    // Quem já nasce dentro de uma zona só a dispara depois de sair e entrar de novo.
+    this.insideZoneId = zoneAt(options.spawn, options.triggers ?? [])?.id
 
     this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, antialias: false })
     this.renderer.setClearColor(0x0b0a1a)
@@ -144,17 +152,22 @@ export class Engine {
   }
 
   private buildNpcs(): void {
-    const npcs = this.options.npcs ?? []
-    if (npcs.length === 0) return
     const geometry = new THREE.PlaneGeometry(1, 1)
-    const texture = createNpcTexture()
-    const material = new THREE.MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      alphaTest: 0.5,
-    })
-    this.disposables.push(geometry, texture, material)
-    for (const npc of npcs) {
+    this.disposables.push(geometry)
+    const materials = new Map<string, THREE.MeshBasicMaterial>()
+    for (const npc of this.options.npcs ?? []) {
+      const look = npc.sprite ?? ''
+      let material = materials.get(look)
+      if (!material) {
+        const texture = createNpcTexture(npc.sprite)
+        material = new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          alphaTest: 0.5,
+        })
+        materials.set(look, material)
+        this.disposables.push(texture, material)
+      }
       const mesh = new THREE.Mesh(geometry, material)
       mesh.position.set(npc.x, -npc.y + SPRITE_LIFT, 0.9)
       this.scene.add(mesh)
@@ -170,13 +183,20 @@ export class Engine {
     const deviceHeight = clientHeight * ratio
     const zoom = integerZoom(deviceHeight, TILE_SIZE, TARGET_TILES_HIGH)
     this.pixelsPerUnit = zoom * TILE_SIZE
-    const halfHeight = deviceHeight / (2 * this.pixelsPerUnit)
-    const halfWidth = (clientWidth * ratio) / (2 * this.pixelsPerUnit)
-    this.camera.left = -halfWidth
-    this.camera.right = halfWidth
-    this.camera.top = halfHeight
-    this.camera.bottom = -halfHeight
+    this.halfHeight = deviceHeight / (2 * this.pixelsPerUnit)
+    this.halfWidth = (clientWidth * ratio) / (2 * this.pixelsPerUnit)
+    this.camera.left = -this.halfWidth
+    this.camera.right = this.halfWidth
+    this.camera.top = this.halfHeight
+    this.camera.bottom = -this.halfHeight
     this.camera.updateProjectionMatrix()
+  }
+
+  private updateTriggers(): void {
+    const zoneId = zoneAt(this.position, this.options.triggers ?? [])?.id
+    if (zoneId === this.insideZoneId) return
+    this.insideZoneId = zoneId
+    if (zoneId !== undefined) this.options.onTrigger?.(zoneId)
   }
 
   private updateInteraction(): void {
@@ -218,6 +238,7 @@ export class Engine {
         this.options.npcs,
       )
     }
+    this.updateTriggers()
     this.updateInteraction()
     this.facing = facingFrom(direction, this.facing)
     const moving = direction.x !== 0 || direction.y !== 0
@@ -227,7 +248,13 @@ export class Engine {
     const x = snapToPixel(this.position.x, this.pixelsPerUnit)
     const y = snapToPixel(-this.position.y + SPRITE_LIFT, this.pixelsPerUnit)
     this.hero.position.set(x, y, 1)
-    this.camera.position.set(x, y, 10)
+    const cameraX = clampCamera(this.position.x, this.halfWidth, this.map.width)
+    const cameraY = clampCamera(this.position.y - SPRITE_LIFT, this.halfHeight, this.map.height)
+    this.camera.position.set(
+      snapToPixel(cameraX, this.pixelsPerUnit),
+      snapToPixel(-cameraY, this.pixelsPerUnit),
+      10,
+    )
     this.renderer.render(this.scene, this.camera)
     this.frame = requestAnimationFrame(this.tick)
   }
