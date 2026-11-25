@@ -26,7 +26,7 @@ function save(finished: boolean): void {
 }
 
 /** Condições que os diálogos podem pedir (ver `variant` em @ondara/content). */
-export type Condition = 'lab-done' | 'ready'
+export type Condition = 'lab-done' | 'ready' | 'shannon-met' | 'map-done'
 
 export const useQuestStore = defineStore('quest', () => {
   const journal = useJournalStore()
@@ -37,6 +37,8 @@ export const useQuestStore = defineStore('quest', () => {
 
   const tutorsMet = computed(() => journal.has('schrodinger') && journal.has('shannon'))
   const ketAwake = computed(() => journal.has('ket'))
+  /** O Shannon já entregou o Ábaco de Bits (o minimapa). */
+  const mapDone = computed(() => journal.has('abaco-de-bits'))
   const neighborsMet = computed(() => NEIGHBORS.every((id) => journal.has(id)))
   /** O portão da estrada sul abre quando os tutores foram vistos e o Ket está acordado. */
   const ready = computed(() => tutorsMet.value && ketAwake.value)
@@ -50,6 +52,9 @@ export const useQuestStore = defineStore('quest', () => {
       return 'Examine a caixa do Ket, no quarto do Schrödinger, e acorde o gato.'
     }
     if (finished.value) return 'Capítulo 1 concluído. Explore o Vale e complete o diário.'
+    if (!mapDone.value) {
+      return 'Volte ao Shannon e termine o desafio de binário para limpar o mapa (opcional).'
+    }
     if (!neighborsMet.value) {
       return 'Conheça os moradores do Vale (opcional) ou siga pela estrada ao sul.'
     }
@@ -57,7 +62,16 @@ export const useQuestStore = defineStore('quest', () => {
   })
 
   function isMet(condition: Condition): boolean {
-    return condition === 'lab-done' ? lab.allDone : ready.value
+    switch (condition) {
+      case 'lab-done':
+        return lab.allDone
+      case 'shannon-met':
+        return journal.has('shannon')
+      case 'map-done':
+        return mapDone.value
+      case 'ready':
+        return ready.value
+    }
   }
 
   /** Abre a tela de fim de capítulo e guarda que ele foi concluído. */

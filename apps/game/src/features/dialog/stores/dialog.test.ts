@@ -3,9 +3,15 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useJournalStore } from '../../journal/stores/journal'
 import { LEVELS } from '../../lab/levels'
+import { useBinaryStore } from '../../binary/stores/binary'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
 import { useDialogStore } from './dialog'
+
+/** Passa por todas as falas até o diálogo fechar. */
+function finish(dialog: ReturnType<typeof useDialogStore>): void {
+  while (dialog.isOpen) dialog.next()
+}
 
 describe('useDialogStore', () => {
   beforeEach(() => {
@@ -98,6 +104,41 @@ describe('useDialogStore', () => {
     while (dialog.isOpen) dialog.next()
     expect(quest.ending).toBe(true)
     expect(quest.finished).toBe(true)
+  })
+
+  it('o Shannon abre o desafio na primeira conversa e depois o repete até o mapa ficar nítido', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const binary = useBinaryStore()
+    dialog.open('shannon-intro')
+    expect(dialog.line).toContain('Shannon')
+    finish(dialog)
+    expect(journal.has('shannon')).toBe(true)
+    expect(binary.isOpen).toBe(true)
+    binary.close()
+    dialog.open('shannon-intro')
+    expect(dialog.line).toContain('desafio')
+    finish(dialog)
+    expect(binary.isOpen).toBe(true)
+    binary.close()
+    journal.collect('abaco-de-bits')
+    dialog.open('shannon-intro')
+    expect(dialog.line).toContain('Ábaco')
+    finish(dialog)
+    expect(binary.isOpen).toBe(false)
+  })
+
+  it('o prêmio do desafio entrega o Ábaco e fala do Cartógrafo', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    dialog.open('shannon-abaco')
+    let text = ''
+    while (dialog.isOpen) {
+      text += dialog.line ?? ''
+      dialog.next()
+    }
+    expect(text).toContain('Cartógrafo')
+    expect(journal.has('abaco-de-bits')).toBe(true)
   })
 
   it('usa o rodapé por padrão', () => {

@@ -123,5 +123,12 @@
     "rarity": "common",
     "tagline": "Cara ou coroa, só sabe quando olha",
     "text": "A moeda de chocolate do Bit. Escolher entre duas opções iguais vale um bit de informação, ideia que Claude Shannon formalizou em 1948. Para o Bit, vale um doce."
+  },
+  "abaco-de-bits": {
+    "name": "Ábaco de Bits",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "O computador de bolso do Shannon",
+    "text": "Invenção do Shannon no jogo: um computadorzinho de relés que só entende zeros e uns e desenha o minimapa do Vale. A ideia tem eco real: em 1937 o Shannon mostrou que relés ligados e desligados podem fazer lógica, a base dos computadores digitais."
   }
 }

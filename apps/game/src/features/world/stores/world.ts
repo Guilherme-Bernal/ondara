@@ -41,12 +41,18 @@ export const useWorldStore = defineStore('world', () => {
   /** Posição guardada, usada uma única vez ao retomar o jogo. */
   const resumeAt = ref(saved ? { x: saved.x, y: saved.y } : undefined)
   const hasSave = ref(saved !== undefined)
+  /** Onde o herói está agora (atualizado pelo mapa em cena; serve ao minimapa). */
+  const hero = ref<{ x: number; y: number }>({ x: 0, y: 0 })
 
   const map = computed(() => getMap(mapId.value))
   /** Onde o herói aparece neste mapa. */
   const spawn = computed(
     () => resumeAt.value ?? map.value.spawns.get(spawnName.value) ?? map.value.spawn,
   )
+
+  function setHero(position: { readonly x: number; readonly y: number }): void {
+    hero.value = { x: position.x, y: position.y }
+  }
 
   function goTo(targetMapId: string, targetSpawn: string): void {
     mapId.value = targetMapId
@@ -72,5 +78,5 @@ export const useWorldStore = defineStore('world', () => {
     hasSave.value = false
   }
 
-  return { mapId, map, spawn, hasSave, goTo, savePosition, newGame }
+  return { mapId, map, spawn, hasSave, hero, setHero, goTo, savePosition, newGame }
 })

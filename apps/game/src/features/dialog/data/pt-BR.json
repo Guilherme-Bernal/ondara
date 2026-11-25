@@ -14,9 +14,15 @@
       "Então é você. Eu sou o Shannon. Prazer, mesmo que o Schrödinger já tenha falado demais.",
       "Eu lido com informação: tudo se reduz a perguntas de sim ou não, e cada resposta vale um bit.",
       "Um mundo que colapsa perde informação. Se você aprender a medir o que se perde, talvez aprenda a impedir.",
-      "Fale com o Schrödinger também. Ele explica a parte estranha, eu fico com a parte que dá para contar."
+      "Fale com o Schrödinger também. Ele explica a parte estranha, eu fico com a parte que dá para contar.",
+      "Antes de ir: tenho um mapa do Vale que ficou todo embaçado, e só lógica binária limpa a imagem. Topa o desafio?"
     ],
-    "grantsCard": "shannon"
+    "grantsCard": "shannon",
+    "opens": "binary",
+    "variant": {
+      "when": "shannon-met",
+      "use": "shannon-desafio"
+    }
   },
   "estante-sala-1": {
     "speaker": "Estante da sala",
@@ -375,5 +381,35 @@
       "Os tutores confiam em você, e o Ket já está de pé. A Grande Onda espera lá fora."
     ],
     "opens": "chapter-end"
+  },
+  "shannon-desafio": {
+    "speaker": "Shannon",
+    "lines": [
+      "Voltou para o desafio? O mapa continua embaçado, e cada resposta certa limpa um pedaço."
+    ],
+    "opens": "binary",
+    "variant": {
+      "when": "map-done",
+      "use": "shannon-pos"
+    }
+  },
+  "shannon-pos": {
+    "speaker": "Shannon",
+    "lines": [
+      "O Ábaco de Bits está no canto da tela, e o pontinho é você.",
+      "Se encontrar o rastro do Cartógrafo, me conta. Eu fico fazendo as contas daqui."
+    ]
+  },
+  "shannon-abaco": {
+    "speaker": "Shannon",
+    "lines": [
+      "Nítido! Você pensa como uma máquina, e sem gastar eletricidade.",
+      "Pega isto. É o Ábaco de Bits, um computadorzinho de bolso que montei com relés velhos. Só entende zeros e uns, mas lê qualquer mapa.",
+      "Olha o canto da tela: o Vale inteiro, e você é o pontinho piscando.",
+      "Agora a missão. A borda do mundo está falhando, e os mapas antigos já não batem com o terreno.",
+      "Quem desenhou Ondara foi o Cartógrafo. Ele sabe onde o mundo falha primeiro, mas sumiu faz tempo. Ninguém sabe se foi pela estrada do sul ou se foi medido.",
+      "Fale com o Schrödinger sobre a caixa do Ket. Depois siga a estrada ao sul e procure o rastro dele."
+    ],
+    "grantsCard": "abaco-de-bits"
   }
 }

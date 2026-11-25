@@ -20,6 +20,8 @@ describe('useQuestStore', () => {
     journal.collect('shannon')
     expect(quest.objective).toContain('caixa do Ket')
     journal.collect('ket')
+    expect(quest.objective).toContain('desafio')
+    journal.collect('abaco-de-bits')
     expect(quest.objective).toContain('moradores')
     for (const id of ['seu-mare', 'dona-fase', 'bit']) journal.collect(id)
     expect(quest.objective).toContain('estrada ao sul')

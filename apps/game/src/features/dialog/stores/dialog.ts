@@ -2,10 +2,14 @@ import type { Dialog } from '@ondara/content'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 
+import { useBinaryStore } from '../../binary/stores/binary'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
 import { dialogs } from '../dialogs'
+
+/** Quantas variantes encadeadas um diálogo pode ter. */
+const MAX_VARIANT_HOPS = 4
 
 export const useDialogStore = defineStore('dialog', () => {
   const active = shallowRef<Dialog | undefined>()
@@ -21,12 +25,17 @@ export const useDialogStore = defineStore('dialog', () => {
   function open(dialogId: string): void {
     const base = dialogs.get(dialogId)
     if (!base) throw new Error(`Diálogo desconhecido: ${dialogId}`)
-    const { variant } = base
-    const replacement =
-      variant !== undefined && useQuestStore().isMet(variant.when)
-        ? dialogs.get(variant.use)
-        : undefined
-    active.value = replacement ?? base
+    const quest = useQuestStore()
+    let current = base
+    // Uma variante pode ter outra variante (ex.: antes e depois de um desafio).
+    for (let hop = 0; hop < MAX_VARIANT_HOPS; hop++) {
+      const { variant } = current
+      const next =
+        variant !== undefined && quest.isMet(variant.when) ? dialogs.get(variant.use) : undefined
+      if (!next) break
+      current = next
+    }
+    active.value = current
     index.value = 0
   }
 
@@ -46,6 +55,7 @@ export const useDialogStore = defineStore('dialog', () => {
     if (grantsCard !== undefined) useJournalStore().collect(grantsCard)
     close()
     if (opens === 'lab') useLabStore().open()
+    if (opens === 'binary') useBinaryStore().open()
     if (opens === 'chapter-end') useQuestStore().conclude()
   }
 
