@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
 
+import BinaryPanel from '../features/binary/BinaryPanel.vue'
+import { useBinaryStore } from '../features/binary/stores/binary'
 import DialogBox from '../features/dialog/DialogBox.vue'
 import { useDialogStore } from '../features/dialog/stores/dialog'
 import PauseMenu from '../features/game/PauseMenu.vue'
@@ -10,6 +12,7 @@ import JournalPanel from '../features/journal/JournalPanel.vue'
 import { useJournalStore } from '../features/journal/stores/journal'
 import LabPanel from '../features/lab/LabPanel.vue'
 import { useLabStore } from '../features/lab/stores/lab'
+import MiniMap from '../features/minimap/MiniMap.vue'
 import ChapterEnd from '../features/quest/ChapterEnd.vue'
 import ObjectiveHud from '../features/quest/ObjectiveHud.vue'
 import { useQuestStore } from '../features/quest/stores/quest'
@@ -20,16 +23,19 @@ const game = useGameStore()
 const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
+const binary = useBinaryStore()
 const quest = useQuestStore()
 const world = useWorldStore()
 
 /** Alguma tela por cima do jogo já cuida da tecla Esc. */
-const overlayOpen = (): boolean => dialog.isOpen || journal.isOpen || lab.isOpen || quest.ending
+const overlayOpen = (): boolean =>
+  dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || quest.ending
 
 function newGame(): void {
   world.newGame()
   journal.clear()
   lab.clearProgress()
+  binary.clearProgress()
   quest.clear()
   game.start()
 }
@@ -48,6 +54,7 @@ function onKeydown(event: KeyboardEvent): void {
     !game.paused &&
     !dialog.isOpen &&
     !lab.isOpen &&
+    !binary.isOpen &&
     !quest.ending
   ) {
     journal.toggle()
@@ -91,6 +98,8 @@ onBeforeUnmount(() => {
       <DialogBox v-if="dialog.isOpen" />
       <JournalPanel v-if="journal.isOpen" />
       <LabPanel v-if="lab.isOpen" />
+      <BinaryPanel v-if="binary.isOpen" />
+      <MiniMap v-if="journal.has('abaco-de-bits')" />
       <ChapterEnd v-if="quest.ending" />
       <PauseMenu v-if="game.paused" />
       <CardToast />

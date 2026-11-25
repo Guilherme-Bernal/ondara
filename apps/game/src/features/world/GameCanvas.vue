@@ -2,6 +2,7 @@
 import { Engine } from '@ondara/engine'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
+import { useBinaryStore } from '../binary/stores/binary'
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useGameStore } from '../game/stores/game'
 import { useJournalStore } from '../journal/stores/journal'
@@ -13,6 +14,7 @@ const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
+const binary = useBinaryStore()
 const game = useGameStore()
 const quest = useQuestStore()
 const world = useWorldStore()
@@ -22,8 +24,10 @@ const dialogById = new Map(interactables.map((item) => [item.name, item.dialog])
 const readableIds = new Set(map.readables.map((item) => item.name))
 const mountedMapId = world.mapId
 const SAVE_EVERY_MS = 2000
+const HERO_EVERY_MS = 200
 let engine: Engine | undefined
 let saveTimer: ReturnType<typeof setInterval> | undefined
+let heroTimer: ReturnType<typeof setInterval> | undefined
 
 /** Guarda onde o herói está (só se o mapa ainda é o mesmo deste canvas). */
 function savePosition(): void {
@@ -56,11 +60,15 @@ onMounted(() => {
   })
   engine.start()
   saveTimer = setInterval(savePosition, SAVE_EVERY_MS)
+  heroTimer = setInterval(() => {
+    if (engine) world.setHero(engine.getPosition())
+  }, HERO_EVERY_MS)
   window.addEventListener('pagehide', savePosition)
 })
 
 watch(
-  () => dialog.isOpen || journal.isOpen || lab.isOpen || game.paused || quest.ending,
+  () =>
+    dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || game.paused || quest.ending,
   (paused) => {
     engine?.setPaused(paused)
   },
@@ -75,12 +83,14 @@ watch(
 
 onBeforeUnmount(() => {
   clearInterval(saveTimer)
+  clearInterval(heroTimer)
   window.removeEventListener('pagehide', savePosition)
   savePosition()
   engine?.dispose()
   dialog.reset()
   journal.close()
   lab.close()
+  binary.close()
 })
 </script>
 
@@ -93,6 +103,7 @@ onBeforeUnmount(() => {
         !dialog.isOpen &&
         !journal.isOpen &&
         !lab.isOpen &&
+        !binary.isOpen &&
         !game.paused &&
         !quest.ending
       "
