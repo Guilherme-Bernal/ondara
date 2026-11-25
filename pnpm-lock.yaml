@@ -236,6 +236,9 @@ importers:
 
   apps/game:
     dependencies:
+      '@ondara/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@ondara/quantum':
         specifier: workspace:*
         version: link:../../packages/quantum
