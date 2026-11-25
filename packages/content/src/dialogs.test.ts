@@ -17,6 +17,15 @@ describe('parseDialogs', () => {
     )
   })
 
+  it('aceita uma variante com condição conhecida e rejeita uma desconhecida', () => {
+    const base = { speaker: 'Placa', lines: ['Fechado.'] }
+    const ok = parseDialogs({ a: { ...base, variant: { when: 'ready', use: 'b' } } })
+    expect(ok.get('a')?.variant).toEqual({ when: 'ready', use: 'b' })
+    expect(() => parseDialogs({ a: { ...base, variant: { when: 'sempre', use: 'b' } } })).toThrow(
+      DialogError,
+    )
+  })
+
   it('rejeita diálogo sem falas ou sem quem fala', () => {
     expect(() => parseDialogs({ oi: { speaker: 'Ket', lines: [] } })).toThrow(DialogError)
     expect(() => parseDialogs({ oi: { lines: ['x'] } })).toThrow(DialogError)
