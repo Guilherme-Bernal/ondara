@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import DialogBox from '../features/dialog/DialogBox.vue'
+import { useDialogStore } from '../features/dialog/stores/dialog'
 import { useGameStore } from '../features/game/stores/game'
 import GameCanvas from '../features/world/GameCanvas.vue'
 
 const game = useGameStore()
+const dialog = useDialogStore()
 </script>
 
 <template>
@@ -19,6 +22,7 @@ const game = useGameStore()
     </template>
     <template v-else>
       <GameCanvas />
+      <DialogBox v-if="dialog.isOpen" />
       <button
         class="absolute top-4 left-4 rounded bg-black/50 px-3 py-1 text-sm"
         @click="game.backToTitle()"

@@ -88,6 +88,18 @@
           "height": 0,
           "point": true,
           "visible": true
+        },
+        {
+          "id": 2,
+          "name": "schrodinger",
+          "type": "npc",
+          "x": 376,
+          "y": 248,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "visible": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "schrodinger-intro" }]
         }
       ]
     }
