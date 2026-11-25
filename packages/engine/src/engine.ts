@@ -2,10 +2,12 @@ import * as THREE from 'three'
 
 import { TILE_SIZE, uvRect } from './atlas'
 import { FixedStep } from './fixed-step'
+import { nearestNpc, type Npc } from './interaction'
 import { KeyboardInput } from './input'
 import { move, type Vec2 } from './movement'
 import {
   createHeroTexture,
+  createNpcTexture,
   createTileTexture,
   TILE_ATLAS_COLUMNS,
   TILE_ATLAS_ROWS,
@@ -32,7 +34,14 @@ export interface EngineOptions {
   readonly canvas: HTMLCanvasElement
   readonly map: TileMap
   readonly spawn: Vec2
+  readonly npcs?: readonly Npc[]
+  /** Chamado quando o herói chega perto de um NPC (id) ou se afasta (undefined). */
+  readonly onNearbyChange?: (npcId: string | undefined) => void
+  /** Chamado quando o jogador aperta E ou Enter perto de um NPC. */
+  readonly onInteract?: (npcId: string) => void
 }
+
+const ZERO: Vec2 = { x: 0, y: 0 }
 
 /** Motor 2D top-down: câmera ortográfica pixel-perfect, mapa em tiles e um herói animado. */
 export class Engine {
@@ -42,13 +51,15 @@ export class Engine {
   private readonly hero: THREE.Mesh
   private readonly heroUv: THREE.BufferAttribute
   private readonly disposables: { dispose(): void }[] = []
-  private readonly input = new KeyboardInput()
+  private readonly input = new KeyboardInput(window, () => !this.paused)
   private readonly stepper = new FixedStep(FIXED_STEP)
   private readonly map: TileMap
   private readonly resizeObserver: ResizeObserver
   private position: Vec2
   private facing: Facing = 'down'
   private walkTime = 0
+  private paused = false
+  private nearbyId: string | undefined
   private pixelsPerUnit = TILE_SIZE
   private lastTime = 0
   private frame = 0
@@ -66,6 +77,7 @@ export class Engine {
     this.hero = this.buildHero()
     this.heroUv = this.hero.geometry.getAttribute('uv') as THREE.BufferAttribute
     this.scene.add(this.hero)
+    this.buildNpcs()
 
     this.resizeObserver = new ResizeObserver(() => {
       this.resize()
@@ -77,6 +89,11 @@ export class Engine {
   start(): void {
     this.lastTime = performance.now()
     this.frame = requestAnimationFrame(this.tick)
+  }
+
+  /** Congela o herói e ignora a tecla de interação (usado durante diálogos). */
+  setPaused(paused: boolean): void {
+    this.paused = paused
   }
 
   dispose(): void {
@@ -126,6 +143,24 @@ export class Engine {
     return mesh
   }
 
+  private buildNpcs(): void {
+    const npcs = this.options.npcs ?? []
+    if (npcs.length === 0) return
+    const geometry = new THREE.PlaneGeometry(1, 1)
+    const texture = createNpcTexture()
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      alphaTest: 0.5,
+    })
+    this.disposables.push(geometry, texture, material)
+    for (const npc of npcs) {
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.position.set(npc.x, -npc.y + SPRITE_LIFT, 0.9)
+      this.scene.add(mesh)
+    }
+  }
+
   private resize(): void {
     const { clientWidth, clientHeight } = this.options.canvas
     if (clientWidth === 0 || clientHeight === 0) return
@@ -142,6 +177,15 @@ export class Engine {
     this.camera.top = halfHeight
     this.camera.bottom = -halfHeight
     this.camera.updateProjectionMatrix()
+  }
+
+  private updateInteraction(): void {
+    const near = nearestNpc(this.position, this.options.npcs ?? [])?.id
+    if (near !== this.nearbyId) {
+      this.nearbyId = near
+      this.options.onNearbyChange?.(near)
+    }
+    if (this.input.consumeInteract() && near !== undefined) this.options.onInteract?.(near)
   }
 
   private updateHeroFrame(moving: boolean): void {
@@ -163,12 +207,20 @@ export class Engine {
     const frameSeconds = Math.min((now - this.lastTime) / 1000, 0.25)
     this.lastTime = now
     const steps = this.stepper.advance(frameSeconds)
-    const direction = this.input.direction()
-    const moving = direction.x !== 0 || direction.y !== 0
+    const direction = this.paused ? ZERO : this.input.direction()
     for (let i = 0; i < steps; i++) {
-      this.position = move(this.map, this.position, direction, PLAYER_SPEED, FIXED_STEP)
+      this.position = move(
+        this.map,
+        this.position,
+        direction,
+        PLAYER_SPEED,
+        FIXED_STEP,
+        this.options.npcs,
+      )
     }
+    this.updateInteraction()
     this.facing = facingFrom(direction, this.facing)
+    const moving = direction.x !== 0 || direction.y !== 0
     if (moving) this.walkTime += frameSeconds
     this.updateHeroFrame(moving)
 

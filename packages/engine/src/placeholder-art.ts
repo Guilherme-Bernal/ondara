@@ -112,12 +112,40 @@ export function createTileTexture(): THREE.CanvasTexture {
 
 const FACINGS: readonly Facing[] = ['down', 'up', 'left', 'right']
 
+interface Palette {
+  readonly skin: string
+  readonly hair: string
+  readonly tunic: string
+  readonly scarf: string
+  readonly lens: string
+  readonly boots: string
+}
+
+const HERO_PALETTE: Palette = {
+  skin: '#f0c9a0',
+  hair: '#5a3a22',
+  tunic: '#2d3a6b',
+  scarf: '#c8372d',
+  lens: '#5ee1ff',
+  boots: '#2a1c12',
+}
+
+const NPC_PALETTE: Palette = {
+  skin: '#e8c2a0',
+  hair: '#d8d8e0',
+  tunic: '#e8e8f0',
+  scarf: '#7c5cff',
+  lens: '#e0c050',
+  boots: '#3a3a48',
+}
+
 function drawHero(
   context: CanvasRenderingContext2D,
   ox: number,
   oy: number,
   facing: Facing,
   frame: number,
+  { skin, hair, tunic, scarf, lens, boots }: Palette = HERO_PALETTE,
 ): void {
   const p = (x: number, y: number, color: string): void => {
     pixel(context, ox + x, oy + y, color)
@@ -126,12 +154,6 @@ function drawHero(
     context.fillStyle = color
     context.fillRect(ox + x, oy + y, w, h)
   }
-  const skin = '#f0c9a0'
-  const hair = '#5a3a22'
-  const tunic = '#2d3a6b'
-  const scarf = '#c8372d'
-  const lens = '#5ee1ff'
-  const boots = '#2a1c12'
 
   // Pernas e botas: os quadros 1 e 2 alternam o pé que avança.
   const left = frame === 1 ? -1 : 0
@@ -174,6 +196,13 @@ export function createHeroTexture(): THREE.CanvasTexture {
       drawHero(context, frame * TILE_SIZE, row * TILE_SIZE, facing, frame)
     }
   })
+  return pixelTexture(context.canvas)
+}
+
+/** Textura de um NPC parado, olhando para baixo. */
+export function createNpcTexture(): THREE.CanvasTexture {
+  const context = createContext(TILE_SIZE, TILE_SIZE)
+  drawHero(context, 0, 0, 'down', 0, NPC_PALETTE)
   return pixelTexture(context.canvas)
 }
 
