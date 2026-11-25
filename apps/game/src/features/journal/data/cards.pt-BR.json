@@ -80,7 +80,7 @@
     "kind": "fiction",
     "rarity": "common",
     "tagline": "A irmã do aprendiz",
-    "text": "Irmã do aprendiz. Estuda numa universidade em outra vila e escreve cartas que sempre terminam com um conselho. Ninguém no Vale sabe dizer quando ela volta."
+    "text": "Irmã do aprendiz. Estuda numa universidade na Vila Interferência e escreve cartas que sempre terminam com um conselho. Ninguém no Vale sabe dizer quando ela volta."
   },
   "superposicao": {
     "name": "Superposição",
@@ -158,5 +158,33 @@
     "rarity": "common",
     "tagline": "Liga, e ela mesma desliga",
     "text": "Uma caixa que, ao ligar o interruptor, estende uma mão para desligá-lo. A ideia é de Marvin Minsky, e Shannon construiu a sua versão para a mesa dele."
+  },
+  "cartas-com-einstein": {
+    "name": "Cartas com Einstein",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Deus joga dados?",
+    "text": "Schrödinger e Einstein trocaram cartas e discordaram da interpretação da mecânica quântica. Einstein não aceitava que o acaso fosse fundamental, e o gato nasceu justamente dessa discussão, em 1935."
+  },
+  "caderno-de-cabeceira": {
+    "name": "Caderno de cabeceira",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Nobel de 1933",
+    "text": "Schrödinger dividiu o Nobel de Física de 1933 com Paul Dirac. Mudou várias vezes de país, e boa parte de suas ideias nasceu em cadernos, longe de laboratórios."
+  },
+  "caixa-de-pecas": {
+    "name": "Caixa de peças",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "Ideias que ainda não viraram invenção",
+    "text": "A caixa etiquetada do Shannon no jogo: relés, engrenagens e fios guardados para um dia. Na vida real, ele também guardava peças de brinquedo e circuitos à espera de uma ideia."
+  },
+  "bit-de-tukey": {
+    "name": "A palavra \"bit\"",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Binary digit, 1948",
+    "text": "O termo bit, de binary digit, foi sugerido pelo estatístico John Tukey. Shannon o usou em 1948, no artigo que fundou a teoria da informação, como unidade de medida de informação."
   }
 }

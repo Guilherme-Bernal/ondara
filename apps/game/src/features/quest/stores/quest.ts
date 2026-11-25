@@ -11,6 +11,10 @@ const ROOM_CARDS = [
   'o-que-e-a-vida',
   'shannon-malabarista',
   'maquina-inutil',
+  'cartas-com-einstein',
+  'caderno-de-cabeceira',
+  'bit-de-tukey',
+  'caixa-de-pecas',
 ] as const
 /** Moradores do Vale. Conhecê-los não é obrigatório para seguir viagem. */
 const NEIGHBORS = ['seu-mare', 'dona-fase', 'bit'] as const

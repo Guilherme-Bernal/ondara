@@ -61,15 +61,19 @@
     "speaker": "Cama",
     "lines": [
       "Arrumada pela metade. Ao lado do travesseiro, um caderno aberto e um lápis sem ponta.",
-      "Parece que a melhor ideia do dia sempre chega quando ele já se deitou."
-    ]
+      "Parece que a melhor ideia do dia sempre chega quando ele já se deitou.",
+      "Em 1933 ele ganhou o Nobel e, no ano seguinte, já estava mudando de país de novo."
+    ],
+    "grantsCard": "caderno-de-cabeceira"
   },
   "sch-mesa": {
     "speaker": "Escrivaninha",
     "lines": [
       "Folhas cheias de contas, uma xícara fria e um bilhete: “Não abra a caixa antes de eu voltar”.",
-      "Ele jura que o gato não tem nada a ver com isso."
-    ]
+      "Ele jura que o gato não tem nada a ver com isso.",
+      "Einstein e ele trocaram cartas por anos, discordando com educação sobre se o acaso manda no universo."
+    ],
+    "grantsCard": "cartas-com-einstein"
   },
   "sch-caixa": {
     "speaker": "A caixa do Ket",
@@ -105,8 +109,10 @@
     "speaker": "Bancada",
     "lines": [
       "Fios, relés, uma lupa e três ferros de solda em cantos diferentes.",
-      "Tudo etiquetado com letra pequena e certinha. Cada peça faz uma única pergunta de sim ou não."
-    ]
+      "Tudo etiquetado com letra pequena e certinha. Cada peça faz uma única pergunta de sim ou não.",
+      "Num papel colado na parede, a palavra “bit” sublinhada duas vezes. Foi ele quem a tornou famosa."
+    ],
+    "grantsCard": "bit-de-tukey"
   },
   "sha-teseu": {
     "speaker": "Labirinto do Teseu",
@@ -129,7 +135,8 @@
     "lines": [
       "Estreita e feita com capricho.",
       "Embaixo dela, uma caixa etiquetada: “peças que ainda não viraram invenção”."
-    ]
+    ],
+    "grantsCard": "caixa-de-pecas"
   },
   "placa-entrada": {
     "speaker": "Placa",
@@ -242,7 +249,7 @@
     "speaker": "Mural",
     "lines": [
       "Uma foto presa no mural: você e a sua irmã, a Lia, na feira do Vale, os dois com a cara suja de doce.",
-      "Ela estuda numa universidade em outra vila, do outro lado das colinas. Escreve de mês em mês e sempre termina a carta com a mesma frase: não pare de perguntar."
+      "Ela estuda numa universidade na Vila Interferência, do outro lado das colinas. Escreve de mês em mês e sempre termina a carta com a mesma frase: não pare de perguntar."
     ],
     "grantsCard": "lia"
   },
