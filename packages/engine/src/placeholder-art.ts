@@ -446,6 +446,40 @@ export function createTileTexture(): THREE.CanvasTexture {
   }
   return pixelTexture(context.canvas)
 }
+/** Textura do Ket (gato) em duas poses de caminhada lado a lado, olhando para a direita. */
+export function createPetTexture(): THREE.CanvasTexture {
+  const context = createContext(TILE_SIZE * 2, TILE_SIZE)
+  for (const [frame, legShift] of [
+    [0, 0],
+    [1, 2],
+  ] as const) {
+    const ox = frame * TILE_SIZE
+    const fur = '#cdbfff'
+    const dark = '#6a4fd8'
+    context.fillStyle = dark
+    // cauda
+    context.fillRect(ox + 1, 6, 2, 1)
+    context.fillRect(ox + 1, 4, 1, 3)
+    // corpo
+    context.fillRect(ox + 2, 7, 9, 5)
+    context.fillStyle = fur
+    context.fillRect(ox + 3, 8, 7, 3)
+    // pernas
+    context.fillStyle = dark
+    context.fillRect(ox + 3 + legShift, 12, 2, 2)
+    context.fillRect(ox + 9 - legShift, 12, 2, 2)
+    // cabeça e orelhas
+    context.fillRect(ox + 10, 4, 5, 5)
+    context.fillRect(ox + 10, 3, 1, 1)
+    context.fillRect(ox + 14, 3, 1, 1)
+    context.fillStyle = fur
+    context.fillRect(ox + 11, 5, 3, 3)
+    pixel(context, ox + 13, 6, '#5ee1ff')
+    pixel(context, ox + 12, 7, '#ff9ec7')
+  }
+  return pixelTexture(context.canvas)
+}
+
 const FACINGS: readonly Facing[] = ['down', 'up', 'left', 'right']
 
 interface Palette {

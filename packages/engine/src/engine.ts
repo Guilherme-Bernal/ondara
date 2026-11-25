@@ -2,12 +2,14 @@ import * as THREE from 'three'
 
 import { TILE_SIZE, uvRect } from './atlas'
 import { FixedStep } from './fixed-step'
+import { Follower } from './follower'
 import { nearestNpc, zoneAt, type Npc, type Zone } from './interaction'
 import { KeyboardInput } from './input'
 import { move, type Vec2 } from './movement'
 import {
   createHeroTexture,
   createNpcTexture,
+  createPetTexture,
   createTileTexture,
   TILE_ATLAS_COLUMNS,
   TILE_ATLAS_ROWS,
@@ -35,6 +37,8 @@ export interface EngineOptions {
   readonly map: TileMap
   readonly spawn: Vec2
   readonly npcs?: readonly Npc[]
+  /** Se verdadeiro, o Ket (gato) segue o herói. Pode ser ligado depois com `setPet`. */
+  readonly pet?: boolean
   /** Zonas que disparam `onTrigger` quando o herói entra nelas. */
   readonly triggers?: readonly Zone[]
   readonly onTrigger?: (zoneId: string) => void
@@ -60,6 +64,9 @@ export class Engine {
   private readonly blockers: readonly Vec2[]
   private readonly resizeObserver: ResizeObserver
   private position: Vec2
+  private follower: Follower
+  private petMesh: THREE.Mesh | undefined
+  private petUv: THREE.BufferAttribute | undefined
   private facing: Facing = 'down'
   private walkTime = 0
   private paused = false
@@ -74,6 +81,7 @@ export class Engine {
   constructor(private readonly options: EngineOptions) {
     this.map = options.map
     this.position = options.spawn
+    this.follower = new Follower(options.spawn)
     this.blockers = (options.npcs ?? []).filter((npc) => npc.visible !== false)
     // Quem já nasce dentro de uma zona só a dispara depois de sair e entrar de novo.
     this.insideZoneId = zoneAt(options.spawn, options.triggers ?? [])?.id
@@ -88,6 +96,7 @@ export class Engine {
     this.heroUv = this.hero.geometry.getAttribute('uv') as THREE.BufferAttribute
     this.scene.add(this.hero)
     this.buildNpcs()
+    if (options.pet === true) this.setPet(true)
 
     this.resizeObserver = new ResizeObserver(() => {
       this.resize()
@@ -104,6 +113,33 @@ export class Engine {
   /** Congela o herói e ignora a tecla de interação (usado durante diálogos). */
   setPaused(paused: boolean): void {
     this.paused = paused
+  }
+
+  /** Posição atual do herói, em tiles (usada para salvar o jogo). */
+  getPosition(): Vec2 {
+    return this.position
+  }
+
+  /** Liga ou desliga o Ket seguindo o herói. */
+  setPet(enabled: boolean): void {
+    if (enabled && !this.petMesh) {
+      const geometry = new THREE.PlaneGeometry(1, 1)
+      const texture = createPetTexture()
+      const material = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        alphaTest: 0.5,
+      })
+      this.disposables.push(geometry, texture, material)
+      this.petMesh = new THREE.Mesh(geometry, material)
+      this.petUv = geometry.getAttribute('uv') as THREE.BufferAttribute
+      this.follower = new Follower(this.position)
+      this.scene.add(this.petMesh)
+    } else if (!enabled && this.petMesh) {
+      this.scene.remove(this.petMesh)
+      this.petMesh = undefined
+      this.petUv = undefined
+    }
   }
 
   dispose(): void {
@@ -226,6 +262,25 @@ export class Engine {
     this.heroUv.needsUpdate = true
   }
 
+  private updatePet(): void {
+    if (!this.petMesh || !this.petUv) return
+    const { position, moving, direction } = this.follower
+    const frame = moving && Math.floor(this.walkTime * 8) % 2 === 1 ? 1 : 0
+    const uv = uvRect(frame, 2, 1)
+    this.petUv.setXY(0, uv.u0, uv.v1)
+    this.petUv.setXY(1, uv.u1, uv.v1)
+    this.petUv.setXY(2, uv.u0, uv.v0)
+    this.petUv.setXY(3, uv.u1, uv.v0)
+    this.petUv.needsUpdate = true
+    if (direction.x < 0) this.petMesh.scale.x = -1
+    else if (direction.x > 0) this.petMesh.scale.x = 1
+    this.petMesh.position.set(
+      snapToPixel(position.x, this.pixelsPerUnit),
+      snapToPixel(-position.y + SPRITE_LIFT, this.pixelsPerUnit),
+      0.95,
+    )
+  }
+
   private readonly tick = (now: number): void => {
     const frameSeconds = Math.min((now - this.lastTime) / 1000, 0.25)
     this.lastTime = now
@@ -240,6 +295,8 @@ export class Engine {
         FIXED_STEP,
         this.blockers,
       )
+      this.follower.record(this.position)
+      this.follower.step()
     }
     this.updateTriggers()
     this.updateInteraction()
@@ -247,6 +304,7 @@ export class Engine {
     const moving = direction.x !== 0 || direction.y !== 0
     if (moving) this.walkTime += frameSeconds
     this.updateHeroFrame(moving)
+    this.updatePet()
 
     const x = snapToPixel(this.position.x, this.pixelsPerUnit)
     const y = snapToPixel(-this.position.y + SPRITE_LIFT, this.pixelsPerUnit)
