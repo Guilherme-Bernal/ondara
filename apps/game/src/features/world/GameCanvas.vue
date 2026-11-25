@@ -2,6 +2,7 @@
 import { Engine } from '@ondara/engine'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
+import { audio } from '../audio'
 import { useBinaryStore } from '../binary/stores/binary'
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useGameStore } from '../game/stores/game'
@@ -26,6 +27,7 @@ const mountedMapId = world.mapId
 const SAVE_EVERY_MS = 2000
 const HERO_EVERY_MS = 200
 let engine: Engine | undefined
+let stepCount = 0
 let saveTimer: ReturnType<typeof setInterval> | undefined
 let heroTimer: ReturnType<typeof setInterval> | undefined
 
@@ -52,6 +54,9 @@ onMounted(() => {
     onInteract: (npcId) => {
       const dialogId = dialogById.get(npcId)
       if (dialogId) dialog.open(dialogId)
+    },
+    onStep: () => {
+      audio.sfx('step', stepCount++)
     },
     onTrigger: (zoneId) => {
       const trigger = map.triggers.find((t) => t.name === zoneId)

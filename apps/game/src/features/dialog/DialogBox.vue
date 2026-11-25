@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { audio } from '../audio'
 import { useDialogStore } from './stores/dialog'
 
 const CHARS_PER_SECOND = 45
+/** A cada quantas letras a voz do personagem faz um "bip". */
+const BLIP_EVERY = 2
 const NEXT_KEYS = ['KeyE', 'Enter', 'Space']
 
 const dialog = useDialogStore()
@@ -14,11 +17,23 @@ const fullscreen = computed(() => dialog.style === 'fullscreen')
 
 let timer: ReturnType<typeof setInterval> | undefined
 
+/** Cada personagem tem um tom de voz próprio, vindo do nome. */
+function voiceSeed(name: string | undefined): number {
+  return [...(name ?? '')].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+}
+
+function blip(): void {
+  const letter = text.value.charAt(shown.value - 1)
+  if (letter === ' ' || shown.value % BLIP_EVERY !== 0) return
+  audio.sfx('blip', voiceSeed(dialog.speaker) + shown.value)
+}
+
 function startTyping(): void {
   clearInterval(timer)
   shown.value = 0
   timer = setInterval(() => {
     shown.value++
+    blip()
     if (finished.value) clearInterval(timer)
   }, 1000 / CHARS_PER_SECOND)
 }

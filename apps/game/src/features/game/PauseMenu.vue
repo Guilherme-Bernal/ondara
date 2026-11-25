@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { audio } from '../audio'
+import { useAudioStore } from '../audio/stores/audio'
 import { useJournalStore } from '../journal/stores/journal'
 import { useGameStore } from './stores/game'
 
 const game = useGameStore()
 const journal = useJournalStore()
+const sound = useAudioStore()
 
 function openJournal(): void {
   game.paused = false
@@ -28,7 +31,37 @@ function openJournal(): void {
           Voltar ao título
         </button>
       </div>
-      <p class="mt-5 font-sans text-xs text-slate-500">O jogo salva sozinho. Esc volta ao jogo.</p>
+      <div class="mt-5 flex flex-col gap-3 text-left text-xs">
+        <label class="flex flex-col gap-1">
+          <span class="text-slate-300">Música {{ Math.round(sound.musicVolume * 100) }}%</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            class="accent-aurora"
+            :value="sound.musicVolume"
+            @input="sound.setMusicVolume(Number(($event.target as HTMLInputElement).value))"
+          />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-slate-300">Efeitos {{ Math.round(sound.sfxVolume * 100) }}%</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            class="accent-aurora"
+            :value="sound.sfxVolume"
+            @input="sound.setSfxVolume(Number(($event.target as HTMLInputElement).value))"
+            @change="audio.sfx('confirm')"
+          />
+        </label>
+        <button class="pixel-btn px-3 py-1 text-xs" @click="sound.toggleMute()">
+          {{ sound.muted ? 'Som desligado (M)' : 'Som ligado (M)' }}
+        </button>
+      </div>
+      <p class="mt-4 font-sans text-xs text-slate-500">O jogo salva sozinho. Esc volta ao jogo.</p>
     </div>
   </section>
 </template>

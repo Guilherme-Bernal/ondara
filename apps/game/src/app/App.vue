@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
 
+import { audio } from '../features/audio'
+import { useAudioDirector } from '../features/audio/director'
+import { useAudioStore } from '../features/audio/stores/audio'
 import BinaryPanel from '../features/binary/BinaryPanel.vue'
 import { useBinaryStore } from '../features/binary/stores/binary'
 import DialogBox from '../features/dialog/DialogBox.vue'
@@ -24,6 +27,8 @@ const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
 const binary = useBinaryStore()
+const sound = useAudioStore()
+useAudioDirector()
 const quest = useQuestStore()
 const world = useWorldStore()
 
@@ -46,7 +51,17 @@ function onEscape(event: KeyboardEvent): void {
   if (!overlayOpen()) game.togglePause()
 }
 
+/** O navegador só libera o som depois de um clique ou tecla do jogador. */
+function unlockSound(): void {
+  audio.unlock()
+  if (audio.unlocked) {
+    window.removeEventListener('pointerdown', unlockSound, true)
+    window.removeEventListener('keydown', unlockSound, true)
+  }
+}
+
 function onKeydown(event: KeyboardEvent): void {
+  if (event.code === 'KeyM' && !event.repeat) sound.toggleMute()
   if (
     event.code === 'KeyJ' &&
     !event.repeat &&
@@ -63,10 +78,14 @@ function onKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', onEscape, true)
+  window.addEventListener('pointerdown', unlockSound, true)
+  window.addEventListener('keydown', unlockSound, true)
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onEscape, true)
+  window.removeEventListener('pointerdown', unlockSound, true)
+  window.removeEventListener('keydown', unlockSound, true)
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -76,6 +95,10 @@ onBeforeUnmount(() => {
     <template v-if="game.phase === 'title'">
       <h1 class="text-glow text-6xl font-bold tracking-widest">ONDARA</h1>
       <p class="text-aurora">Um mundo em superposição.</p>
+      <!-- Só fica invisível (não some), para os botões não mudarem de lugar no meio do clique. -->
+      <p class="font-mono text-xs text-slate-500" :class="{ invisible: sound.unlocked }">
+        Clique ou aperte uma tecla para ligar o som · M silencia
+      </p>
       <div class="flex flex-col gap-3">
         <button
           class="bg-aurora rounded px-8 py-3 font-semibold text-white hover:brightness-110"
