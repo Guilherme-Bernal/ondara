@@ -3,20 +3,32 @@ import { Engine } from '@ondara/engine'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
 import { useDialogStore } from '../dialog/stores/dialog'
+import { useGameStore } from '../game/stores/game'
 import { useJournalStore } from '../journal/stores/journal'
 import { useLabStore } from '../lab/stores/lab'
+import { useQuestStore } from '../quest/stores/quest'
 import { useWorldStore } from './stores/world'
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
+const game = useGameStore()
+const quest = useQuestStore()
 const world = useWorldStore()
 const { map } = world
 const interactables = [...map.npcs, ...map.readables]
 const dialogById = new Map(interactables.map((item) => [item.name, item.dialog]))
 const readableIds = new Set(map.readables.map((item) => item.name))
+const mountedMapId = world.mapId
+const SAVE_EVERY_MS = 2000
 let engine: Engine | undefined
+let saveTimer: ReturnType<typeof setInterval> | undefined
+
+/** Guarda onde o herói está (só se o mapa ainda é o mesmo deste canvas). */
+function savePosition(): void {
+  if (engine && world.mapId === mountedMapId) world.savePosition(engine.getPosition())
+}
 
 onMounted(() => {
   if (!canvas.value) return
@@ -24,6 +36,7 @@ onMounted(() => {
     canvas: canvas.value,
     map,
     spawn: world.spawn,
+    pet: journal.has('ket'),
     npcs: [
       ...map.npcs.map((npc) => ({ id: npc.name, x: npc.x, y: npc.y, sprite: npc.sprite })),
       ...map.readables.map((item) => ({ id: item.name, x: item.x, y: item.y, visible: false })),
@@ -42,16 +55,28 @@ onMounted(() => {
     },
   })
   engine.start()
+  saveTimer = setInterval(savePosition, SAVE_EVERY_MS)
+  window.addEventListener('pagehide', savePosition)
 })
 
 watch(
-  () => dialog.isOpen || journal.isOpen || lab.isOpen,
+  () => dialog.isOpen || journal.isOpen || lab.isOpen || game.paused || quest.ending,
   (paused) => {
     engine?.setPaused(paused)
   },
 )
 
+watch(
+  () => journal.has('ket'),
+  (awake) => {
+    engine?.setPet(awake)
+  },
+)
+
 onBeforeUnmount(() => {
+  clearInterval(saveTimer)
+  window.removeEventListener('pagehide', savePosition)
+  savePosition()
   engine?.dispose()
   dialog.reset()
   journal.close()
@@ -63,7 +88,14 @@ onBeforeUnmount(() => {
   <div class="fade-in relative h-full w-full">
     <canvas ref="canvas" class="block h-full w-full" />
     <p
-      v-if="dialog.nearby && !dialog.isOpen && !journal.isOpen && !lab.isOpen"
+      v-if="
+        dialog.nearby &&
+        !dialog.isOpen &&
+        !journal.isOpen &&
+        !lab.isOpen &&
+        !game.paused &&
+        !quest.ending
+      "
       class="absolute bottom-8 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-sm"
     >
       <span class="text-glow font-bold">E</span> ·

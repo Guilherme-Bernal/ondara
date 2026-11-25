@@ -3,12 +3,16 @@ import { onBeforeUnmount, onMounted } from 'vue'
 
 import DialogBox from '../features/dialog/DialogBox.vue'
 import { useDialogStore } from '../features/dialog/stores/dialog'
+import PauseMenu from '../features/game/PauseMenu.vue'
 import { useGameStore } from '../features/game/stores/game'
 import CardToast from '../features/journal/CardToast.vue'
-import LabPanel from '../features/lab/LabPanel.vue'
-import { useLabStore } from '../features/lab/stores/lab'
 import JournalPanel from '../features/journal/JournalPanel.vue'
 import { useJournalStore } from '../features/journal/stores/journal'
+import LabPanel from '../features/lab/LabPanel.vue'
+import { useLabStore } from '../features/lab/stores/lab'
+import ChapterEnd from '../features/quest/ChapterEnd.vue'
+import ObjectiveHud from '../features/quest/ObjectiveHud.vue'
+import { useQuestStore } from '../features/quest/stores/quest'
 import GameCanvas from '../features/world/GameCanvas.vue'
 import { useWorldStore } from '../features/world/stores/world'
 
@@ -16,12 +20,24 @@ const game = useGameStore()
 const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
+const quest = useQuestStore()
 const world = useWorldStore()
 
-function backToTitle(): void {
-  lab.close()
-  game.backToTitle()
-  world.reset()
+/** Alguma tela por cima do jogo já cuida da tecla Esc. */
+const overlayOpen = (): boolean => dialog.isOpen || journal.isOpen || lab.isOpen || quest.ending
+
+function newGame(): void {
+  world.newGame()
+  journal.clear()
+  lab.clearProgress()
+  quest.clear()
+  game.start()
+}
+
+/** Esc (fase de captura, antes das telas que o usam para fechar) abre e fecha a pausa. */
+function onEscape(event: KeyboardEvent): void {
+  if (event.code !== 'Escape' || event.repeat || game.phase !== 'playing') return
+  if (!overlayOpen()) game.togglePause()
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -29,17 +45,21 @@ function onKeydown(event: KeyboardEvent): void {
     event.code === 'KeyJ' &&
     !event.repeat &&
     game.phase === 'playing' &&
+    !game.paused &&
     !dialog.isOpen &&
-    !lab.isOpen
+    !lab.isOpen &&
+    !quest.ending
   ) {
     journal.toggle()
   }
 }
 
 onMounted(() => {
+  window.addEventListener('keydown', onEscape, true)
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onEscape, true)
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -49,21 +69,35 @@ onBeforeUnmount(() => {
     <template v-if="game.phase === 'title'">
       <h1 class="text-glow text-6xl font-bold tracking-widest">ONDARA</h1>
       <p class="text-aurora">Um mundo em superposição.</p>
-      <button
-        class="bg-aurora rounded px-8 py-3 font-semibold text-white hover:brightness-110"
-        @click="game.start()"
-      >
-        Começar
-      </button>
+      <div class="flex flex-col gap-3">
+        <button
+          class="bg-aurora rounded px-8 py-3 font-semibold text-white hover:brightness-110"
+          @click="game.start()"
+        >
+          {{ world.hasSave ? 'Continuar' : 'Começar' }}
+        </button>
+        <button
+          v-if="world.hasSave"
+          class="rounded border border-slate-600 px-8 py-2 text-sm text-slate-300 hover:bg-white/10"
+          @click="newGame()"
+        >
+          Novo jogo
+        </button>
+      </div>
     </template>
     <template v-else>
       <GameCanvas :key="world.mapId" />
+      <ObjectiveHud />
       <DialogBox v-if="dialog.isOpen" />
       <JournalPanel v-if="journal.isOpen" />
       <LabPanel v-if="lab.isOpen" />
+      <ChapterEnd v-if="quest.ending" />
+      <PauseMenu v-if="game.paused" />
       <CardToast />
       <div class="absolute top-4 left-4 z-10 flex gap-2">
-        <button class="rounded bg-black/50 px-3 py-1 text-sm" @click="backToTitle()">Voltar</button>
+        <button class="rounded bg-black/50 px-3 py-1 text-sm" @click="game.togglePause()">
+          Menu (Esc)
+        </button>
         <button class="rounded bg-black/50 px-3 py-1 text-sm" @click="journal.toggle()">
           Diário (J)
         </button>
