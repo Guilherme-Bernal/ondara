@@ -38,5 +38,41 @@
     "lifespan": "1950",
     "tagline": "Uma máquina que aprende o labirinto",
     "text": "Claude Shannon construiu um rato mecânico controlado por relés que percorria um labirinto e guardava o caminho certo para a próxima vez. Foi mostrado em 1950 e é lembrado como um dos primeiros experimentos de aprendizado em máquinas."
+  },
+  "experimento-de-young": {
+    "name": "Experimento de Young",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1801",
+    "tagline": "A luz se comporta como onda",
+    "text": "Em 1801, o inglês Thomas Young fez a luz passar por duas fendas finas e viu faixas claras e escuras numa tela, um padrão de interferência que só ondas produzem. O experimento voltaria depois, repetido com elétrons, no centro da física quântica."
+  },
+  "seu-mare": {
+    "name": "Seu Maré",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "O pescador do Lago Espelho",
+    "text": "Pescador do Vale. Passa os dias na doca, convencido de que o peixe só existe quando ninguém observa. Ele acha que é azar, mas o Schrödinger acha que é física."
+  },
+  "dona-fase": {
+    "name": "Dona Fase",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "A horticultora do Vale",
+    "text": "Moradora do Vale e vizinha do aprendiz. Cuida da horta e jura que seus tomates têm fase, no sentido de onda. Ninguém teve coragem de contrariá-la."
+  },
+  "bit": {
+    "name": "Bit",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "A criança que joga cara ou coroa",
+    "text": "Criança do Vale, curiosa e sempre com uma moeda no bolso. Aprendeu com o Shannon que uma escolha entre duas opções vale um bit, e acha que o preço justo é um doce."
+  },
+  "lente-do-observador": {
+    "name": "Lente do Observador",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "O objeto do aprendiz",
+    "text": "Uma lente de cristal que o aprendiz carrega num cordão. No jogo, ela deixa ver o que normalmente só existe como possibilidade, e é o que liga o herói à Grande Onda."
   }
 }

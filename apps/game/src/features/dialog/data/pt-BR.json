@@ -111,5 +111,108 @@
       "Estreita e feita com capricho.",
       "Embaixo dela, uma caixa etiquetada: “peças que ainda não viraram invenção”."
     ]
+  },
+  "placa-entrada": {
+    "speaker": "Placa",
+    "lines": [
+      "Vale de Ondara. Aqui o mundo ainda se mantém em pé.",
+      "Se o chão tremer, não corra. Observe com calma antes de decidir."
+    ]
+  },
+  "placa-tutores": {
+    "speaker": "Placa",
+    "lines": [
+      "Casa dos tutores. Batam antes de entrar.",
+      "Ou melhor: olhem antes de abrir a porta, que o Schrödinger insiste nisso."
+    ]
+  },
+  "placa-aprendiz": {
+    "speaker": "Placa",
+    "lines": ["Casa do aprendiz.", "A chave está debaixo do vaso. Todo mundo sabe, ninguém usa."]
+  },
+  "placa-lago": {
+    "speaker": "Placa",
+    "lines": [
+      "Lago Espelho. Aviso: o reflexo da água nem sempre é o mesmo de ontem.",
+      "Pesca permitida, resultado não garantido."
+    ]
+  },
+  "placa-estrada": {
+    "speaker": "Placa",
+    "lines": [
+      "Estrada do Sul, fechada.",
+      "A Grande Onda está instável além do Vale. Volte quando os tutores liberarem a passagem."
+    ]
+  },
+  "poco": {
+    "speaker": "Poço",
+    "lines": [
+      "Um poço fundo e silencioso. Ao jogar uma pedra, o eco volta em notas diferentes.",
+      "Na física, uma partícula presa num poço só pode ter certas energias, como as notas de uma corda. É o chamado poço de potencial."
+    ]
+  },
+  "lago-reflexo": {
+    "speaker": "O lago",
+    "lines": [
+      "A água está calma, mas ondas pequenas se cruzam perto da doca, ora se somando, ora se anulando.",
+      "Em 1801, Thomas Young usou esse tipo de padrão para mostrar que a luz também se comporta como onda."
+    ],
+    "grantsCard": "experimento-de-young"
+  },
+  "mare-intro": {
+    "speaker": "Seu Maré",
+    "lines": [
+      "Fala, aprendiz! Tô aqui desde cedo e nada de peixe.",
+      "Mas toda vez que eu viro pra pegar o café, a linha volta pesada. Olho de novo, e nada.",
+      "O pessoal diz que é o mundo instável. Eu acho que o peixe só existe quando ninguém tá olhando."
+    ],
+    "grantsCard": "seu-mare"
+  },
+  "fase-intro": {
+    "speaker": "Dona Fase",
+    "lines": [
+      "Oi, querido! Sou a Dona Fase, cuido da horta aqui do lado.",
+      "Plantei tomate, mas metade nasce em dois lugares ao mesmo tempo. Pelo menos dá pra colher dobrado, né?",
+      "Vai lá nos tutores, vai. Eles tão te esperando desde ontem."
+    ],
+    "grantsCard": "dona-fase"
+  },
+  "bit-intro": {
+    "speaker": "Bit",
+    "lines": [
+      "Ei, aprendiz! Olha o que eu achei: uma moeda!",
+      "Cara ou coroa? Eu só sei depois que olho. Antes disso é meio as duas, né?",
+      "O moço Shannon disse que isso vale um bit. Eu falei que valia um doce."
+    ],
+    "grantsCard": "bit"
+  },
+  "ap-estante": {
+    "speaker": "Estante",
+    "lines": [
+      "Seus livros de escola, todos com a mesma dobra na página 12.",
+      "Tem um que você nunca terminou: Introdução ao Impossível."
+    ]
+  },
+  "ap-cama": {
+    "speaker": "Sua cama",
+    "lines": [
+      "Ainda quente. Você dormiu mal, com a sensação de que o chão tinha se mexido.",
+      "Não foi sonho. Ontem à noite o Vale tremeu de verdade."
+    ]
+  },
+  "ap-mesa": {
+    "speaker": "Sua mesa",
+    "lines": [
+      "Sobre a mesa, a Lente do Observador, de cristal, presa a um cordão.",
+      "Quando você olha por ela, as coisas ficam um pouco mais definidas, como se decidissem existir."
+    ],
+    "grantsCard": "lente-do-observador"
+  },
+  "ap-bau": {
+    "speaker": "Baú",
+    "lines": [
+      "Cobertores, um cantil e um mapa dobrado, com um X na casa dos tutores.",
+      "Você já sabe pra onde ir."
+    ]
   }
 }
