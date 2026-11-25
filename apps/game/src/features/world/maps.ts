@@ -1,7 +1,10 @@
 import { assertTriggerTargets, parseTiledMap, type WorldMap } from '@ondara/content'
 
 import casaAprendizJson from './maps/casa-aprendiz.json'
+import casaBitJson from './maps/casa-bit.json'
+import casaFaseJson from './maps/casa-fase.json'
 import casaJson from './maps/casa.json'
+import casaMareJson from './maps/casa-mare.json'
 import schrodingerJson from './maps/quarto-schrodinger.json'
 import shannonJson from './maps/quarto-shannon.json'
 import valeJson from './maps/vale.json'
@@ -11,6 +14,9 @@ export const maps: ReadonlyMap<string, WorldMap> = new Map([
   ['casa-aprendiz', parseTiledMap(casaAprendizJson)],
   ['casa', parseTiledMap(casaJson)],
   ['vale', parseTiledMap(valeJson)],
+  ['casa-fase', parseTiledMap(casaFaseJson)],
+  ['casa-mare', parseTiledMap(casaMareJson)],
+  ['casa-bit', parseTiledMap(casaBitJson)],
   ['quarto-schrodinger', parseTiledMap(schrodingerJson)],
   ['quarto-shannon', parseTiledMap(shannonJson)],
 ])
