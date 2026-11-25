@@ -102,5 +102,26 @@
     "rarity": "rare",
     "tagline": "O gato dos tutores",
     "text": "Gato do Schrödinger e dorminhoco profissional. Ninguém sabe se ele está dentro ou fora da caixa, e ele não ajuda. O nome vem da notação |ψ⟩, o ket, criada por Paul Dirac."
+  },
+  "tomate-de-fase": {
+    "name": "Tomate de Fase",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "O tomate que nasce em dois lugares",
+    "text": "Segundo a Dona Fase, o tomate do Vale só decide onde está quando alguém tenta colher. Fica ótimo no molho, desde que ninguém esteja olhando."
+  },
+  "principio-da-incerteza": {
+    "name": "Princípio da Incerteza",
+    "kind": "historical",
+    "rarity": "common",
+    "tagline": "Não dá para saber tudo ao mesmo tempo",
+    "text": "Em 1927, Werner Heisenberg mostrou que posição e velocidade de uma partícula não podem ser conhecidas com precisão total ao mesmo tempo. Não é defeito do instrumento: é assim que a natureza funciona."
+  },
+  "moeda-de-bit": {
+    "name": "Moeda do Bit",
+    "kind": "fiction",
+    "rarity": "common",
+    "tagline": "Cara ou coroa, só sabe quando olha",
+    "text": "A moeda de chocolate do Bit. Escolher entre duas opções iguais vale um bit de informação, ideia que Claude Shannon formalizou em 1948. Para o Bit, vale um doce."
   }
 }

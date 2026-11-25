@@ -241,5 +241,124 @@
       "Dá para treinar outra vez: as chances são sempre sorteadas, mas a conta por trás delas não muda."
     ],
     "opens": "lab"
+  },
+  "tomateiro": {
+    "speaker": "Tomateiro",
+    "lines": [
+      "Fileiras de tomateiros carregados. Uns tomates estão maduros, outros ainda verdes e outros claramente indecisos.",
+      "Uma plaquinha espetada na terra: \"Tomates com fase: não colher sem avisar\"."
+    ]
+  },
+  "fa-estante": {
+    "speaker": "Estante da Dona Fase",
+    "lines": [
+      "Almanaque das Estações, Guia do Tomate Feliz e um livro de receitas sem capa.",
+      "Um marcador de página no capítulo \"Como podar sem desfazer a fase\"."
+    ]
+  },
+  "fa-fogao": {
+    "speaker": "Fogão a lenha",
+    "lines": [
+      "Uma panela de molho borbulha sozinha. O cheiro de manjericão toma a casa inteira.",
+      "Na colher de pau, um bilhete: \"Não mexa nos dois sentidos ao mesmo tempo\"."
+    ]
+  },
+  "fa-cama": {
+    "speaker": "Cama da Dona Fase",
+    "lines": [
+      "Uma colcha de retalhos verde e vermelha, cor de tomate.",
+      "Debaixo do travesseiro, um recorte de jornal: \"Colheita recorde no Vale, ninguém sabe explicar\"."
+    ]
+  },
+  "fa-mesa": {
+    "speaker": "Mesa da cozinha",
+    "lines": [
+      "Um caderno de receitas aberto: \"Molho de tomate em fase\".",
+      "A receita pede seis tomates, dos quais três, segundo a Dona Fase, ainda não decidiram onde estão.",
+      "Na margem, com a letra dela: \"Só colher quando o Maré não estiver olhando\"."
+    ],
+    "grantsCard": "tomate-de-fase"
+  },
+  "fa-cesta": {
+    "speaker": "Cesta de tomates",
+    "lines": [
+      "Tomates vermelhos, firmes e brilhantes. Você conta oito. Conta de novo e são sete.",
+      "Melhor deixar quieto."
+    ]
+  },
+  "ma-estante": {
+    "speaker": "Estante do Seu Maré",
+    "lines": [
+      "Manuais de pesca, um atlas de marés e \"Peixes que Você Nunca Viu\".",
+      "O último tem uma anotação: \"Capítulo vazio de propósito\"."
+    ]
+  },
+  "ma-quadro": {
+    "speaker": "Quadro de marés",
+    "lines": [
+      "Uma tabela de marés riscada e remarcada. Em quase todo dia está escrito: \"peixe, talvez\"."
+    ]
+  },
+  "ma-cama": {
+    "speaker": "Cama do Seu Maré",
+    "lines": ["Um colchão de palha e um chapéu de pesca pendurado na cabeceira, ainda úmido."]
+  },
+  "ma-mesa": {
+    "speaker": "Mesa do Seu Maré",
+    "lines": [
+      "Um diário de pesca. Coluna \"Onde estava o peixe\": em branco. Coluna \"Com que velocidade nadava\": em branco também.",
+      "Uma nota no rodapé: \"Quando descubro uma, perco a outra. Um tal de Heisenberg dizia isso em 1927, mas eu só queria pescar\".",
+      "Embaixo, o recado final: \"Café esfriou de novo. Culpa de quem olhou\"."
+    ],
+    "grantsCard": "principio-da-incerteza"
+  },
+  "ma-redes": {
+    "speaker": "Redes de pesca",
+    "lines": [
+      "Redes remendadas, cheias de nós. Cada nó é uma história que o Seu Maré garante ser verdadeira.",
+      "Uma delas está molhada, apesar de ele jurar que não saiu hoje."
+    ]
+  },
+  "ma-fogao": {
+    "speaker": "Fogão do Seu Maré",
+    "lines": [
+      "Uma frigideira vazia sobre a chama baixa e um prato esperando por um peixe que ainda não existe."
+    ]
+  },
+  "bi-quadro": {
+    "speaker": "Quadro de desenhos",
+    "lines": [
+      "Desenhos a giz: moedas, gatos e uma caixa com um ponto de interrogação.",
+      "Embaixo, em letras tortas: \"O KET\". O gato desenhado tem cara de quem sabe de algo."
+    ]
+  },
+  "bi-estante": {
+    "speaker": "Estante do Bit",
+    "lines": [
+      "Gibis de heróis, um dicionário e um caderno de adivinhas.",
+      "Na capa do caderno: \"O que é, o que é: tem dois lados e só mostra um de cada vez?\". A resposta, claro, é uma moeda."
+    ]
+  },
+  "bi-cama": {
+    "speaker": "Cama do Bit",
+    "lines": [
+      "Lençol de estrelas e uma meia perdida. O cobertor está meio dobrado, meio bagunçado."
+    ]
+  },
+  "bi-brinquedos": {
+    "speaker": "Baú de brinquedos",
+    "lines": [
+      "Piões, bolinhas de gude e um dado com seis lados e nenhum viciado.",
+      "No fundo, um bilhete: \"Proibido contar quantas bolinhas tem. Segredo do Bit\"."
+    ]
+  },
+  "bi-mesa": {
+    "speaker": "Mesa do Bit",
+    "lines": [
+      "Uma pilha de moedas de chocolate, algumas já mordidas. Ao lado, um caderno: \"Experimento: cara ou coroa, 100 vezes\".",
+      "Resultado anotado: \"Deu mais ou menos metade para cada lado, mas toda vez que eu olho muda\".",
+      "Na última página, em letras maiores: \"O Shannon disse que cada resposta dessas vale 1 bit. Eu quero 1 doce\"."
+    ],
+    "grantsCard": "moeda-de-bit"
   }
 }
