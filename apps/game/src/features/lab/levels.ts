@@ -66,6 +66,8 @@ export interface LevelText {
   readonly title: string
   readonly story: string
   readonly goal: string
+  /** Primeiro passo sugerido ao entrar na fase. */
+  readonly start: string
   readonly hint: string
   readonly success: string
   readonly failure: string
@@ -78,6 +80,7 @@ export const TEXTS: Readonly<Record<string, LevelText>> = {
     story:
       'O Ket está dormindo. No laboratório isso se escreve |0⟩. Para acordá-lo, |1⟩, use a porta X: ela troca o 0 pelo 1.',
     goal: 'Deixe o Ket acordado com certeza.',
+    start: 'Aperte a porta X e veja o Ket mudar.',
     hint: 'Aperte X uma vez e abra a caixa.',
     success: 'Aberta! O Ket saiu miando. Com certeza: toda medição dá 1.',
     failure: 'O Ket continuou dormindo. Tente de novo.',
@@ -87,6 +90,7 @@ export const TEXTS: Readonly<Record<string, LevelText>> = {
     story:
       'A porta H não escolhe um lado: ela coloca o Ket numa superposição. Antes de abrir a caixa, ele é um pouco dormindo e um pouco acordado.',
     goal: 'Deixe 50% de chance para cada lado e abra a caixa.',
+    start: 'Aperte H: o Ket vira um fantasma duplo, metade em cada lado.',
     hint: 'Uma única porta H resolve.',
     success:
       'Cada vez que a caixa abre, o resultado é sorteado. O meio a meio só aparece quando você repete muitas vezes.',
@@ -97,6 +101,7 @@ export const TEXTS: Readonly<Record<string, LevelText>> = {
     story:
       'Agora só há as portas H e Z. A Z não muda as chances, só vira o sinal da fase (olhe o ponteiro). Mas, depois de uma superposição, a fase muda o que a próxima H faz: as ondas se somam ou se anulam.',
     goal: 'Deixe o Ket acordado com certeza, sem usar a porta X.',
+    start: 'Comece com H, depois Z, depois H. Olhe o ponteiro da fase girar.',
     hint: 'Tente H, depois Z, depois H.',
     success:
       'Interferência! As possibilidades de dormir se anularam e só sobrou a de acordar, sem nenhuma porta X.',

@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useJournalStore } from '../../journal/stores/journal'
+import { LEVELS } from '../../lab/levels'
 import { useLabStore } from '../../lab/stores/lab'
 import { useDialogStore } from './dialog'
 
@@ -67,6 +68,20 @@ describe('useDialogStore', () => {
     dialog.open('sch-caixa')
     while (dialog.isOpen) dialog.next()
     expect(lab.isOpen).toBe(true)
+  })
+
+  it('depois de concluir o minijogo, a caixa tem uma conversa nova', () => {
+    const dialog = useDialogStore()
+    const lab = useLabStore()
+    dialog.open('sch-caixa')
+    const before = dialog.line
+    lab.completed = LEVELS.map((level) => level.id)
+    dialog.close()
+    dialog.open('sch-caixa')
+    expect(dialog.line).not.toBe(before)
+    while (dialog.isOpen) dialog.next()
+    expect(lab.isOpen).toBe(true)
+    expect(lab.levelIndex).toBe(0)
   })
 
   it('usa o rodapé por padrão', () => {

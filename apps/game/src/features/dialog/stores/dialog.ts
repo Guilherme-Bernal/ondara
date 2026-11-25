@@ -18,9 +18,13 @@ export const useDialogStore = defineStore('dialog', () => {
   const line = computed(() => active.value?.lines.at(index.value))
 
   function open(dialogId: string): void {
-    const dialog = dialogs.get(dialogId)
-    if (!dialog) throw new Error(`Diálogo desconhecido: ${dialogId}`)
-    active.value = dialog
+    const base = dialogs.get(dialogId)
+    if (!base) throw new Error(`Diálogo desconhecido: ${dialogId}`)
+    const replacement =
+      base.afterDone !== undefined && useLabStore().allDone
+        ? dialogs.get(base.afterDone)
+        : undefined
+    active.value = replacement ?? base
     index.value = 0
   }
 

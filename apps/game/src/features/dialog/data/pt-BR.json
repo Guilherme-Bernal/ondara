@@ -68,7 +68,8 @@
       "Quer tentar abrir? Cuidado: olhar para a caixa muda o que ela guarda."
     ],
     "grantsCard": "gato-de-schrodinger",
-    "opens": "lab"
+    "opens": "lab",
+    "afterDone": "sch-caixa-feita"
   },
   "sha-estante": {
     "speaker": "Estante do Shannon",
@@ -232,5 +233,13 @@
       "A última diz que seu pai deve passar no fim do mês, e que sua mãe está tentando convencer a caravana a parar aqui.",
       "No rodapé, um recado: se o mundo ficar instável, as caravanas vão deixar de circular. Você relê essa parte duas vezes."
     ]
+  },
+  "sch-caixa-feita": {
+    "speaker": "A caixa do Ket",
+    "lines": [
+      "A caixa está aberta, e o Ket dorme de novo lá dentro, enrolado e satisfeito. Ele cumpriu o combinado.",
+      "Dá para treinar outra vez: as chances são sempre sorteadas, mas a conta por trás delas não muda."
+    ],
+    "opens": "lab"
   }
 }

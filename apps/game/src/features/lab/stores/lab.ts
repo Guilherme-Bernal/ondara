@@ -67,7 +67,7 @@ export const useLabStore = defineStore('lab', () => {
 
   function open(): void {
     reset()
-    levelIndex.value = firstOpen.value
+    levelIndex.value = allDone.value ? 0 : firstOpen.value
   }
 
   function close(): void {
