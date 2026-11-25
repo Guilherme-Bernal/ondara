@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
+import { useCoinStore } from '../../coin/stores/coin'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
 
@@ -37,11 +38,13 @@ function save(finished: boolean): void {
 }
 
 /** Condições que os diálogos podem pedir (ver `variant` em @ondara/content). */
-export type Condition = 'lab-done' | 'ready' | 'schrodinger-met' | 'shannon-met' | 'map-done'
+export type Condition =
+  'lab-done' | 'ready' | 'schrodinger-met' | 'shannon-met' | 'bit-met' | 'coin-done' | 'map-done'
 
 export const useQuestStore = defineStore('quest', () => {
   const journal = useJournalStore()
   const lab = useLabStore()
+  const coin = useCoinStore()
   const finished = ref(load())
   /** Tela de fim de capítulo aberta. */
   const ending = ref(false)
@@ -84,6 +87,10 @@ export const useQuestStore = defineStore('quest', () => {
         return journal.has('schrodinger')
       case 'shannon-met':
         return journal.has('shannon')
+      case 'bit-met':
+        return journal.has('bit')
+      case 'coin-done':
+        return coin.done
       case 'map-done':
         return mapDone.value
       case 'ready':

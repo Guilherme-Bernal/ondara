@@ -212,9 +212,15 @@
     "lines": [
       "Ei, aprendiz! Olha o que eu achei: uma moeda!",
       "Cara ou coroa? Eu só sei depois que olho. Antes disso é meio as duas, né?",
-      "O moço Shannon disse que isso vale um bit. Eu falei que valia um doce."
+      "O moço Shannon disse que isso vale um bit. Eu falei que valia um doce.",
+      "Quer brincar comigo? Eu pago em quantas, a moeda do Vale, que só existe em pedaços inteiros."
     ],
-    "grantsCard": "bit"
+    "grantsCard": "bit",
+    "opens": "coin",
+    "variant": {
+      "when": "bit-met",
+      "use": "bit-jogo"
+    }
   },
   "ap-estante": {
     "speaker": "Estante",
@@ -468,5 +474,23 @@
       "when": "lab-done",
       "use": "shannon-desafio"
     }
+  },
+  "bit-jogo": {
+    "speaker": "Bit",
+    "lines": ["Voltou! A moeda continua girando. Bora jogar de novo?"],
+    "opens": "coin",
+    "variant": {
+      "when": "coin-done",
+      "use": "bit-pos"
+    }
+  },
+  "bit-pos": {
+    "speaker": "Bit",
+    "lines": [
+      "Agora você sabe: moeda justa não enriquece ninguém, mas ensina muito.",
+      "Se quiser mais quantas, o Seu Maré e a Dona Fase sempre têm serviço. Eu fico com os doces.",
+      "Dá pra repetir os jogos quando quiser."
+    ],
+    "opens": "coin"
   }
 }

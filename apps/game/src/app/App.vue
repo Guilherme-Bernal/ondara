@@ -6,6 +6,8 @@ import { useAudioDirector } from '../features/audio/director'
 import { useAudioStore } from '../features/audio/stores/audio'
 import BinaryPanel from '../features/binary/BinaryPanel.vue'
 import { useBinaryStore } from '../features/binary/stores/binary'
+import CoinPanel from '../features/coin/CoinPanel.vue'
+import { useCoinStore } from '../features/coin/stores/coin'
 import DialogBox from '../features/dialog/DialogBox.vue'
 import { useDialogStore } from '../features/dialog/stores/dialog'
 import PauseMenu from '../features/game/PauseMenu.vue'
@@ -19,6 +21,7 @@ import MiniMap from '../features/minimap/MiniMap.vue'
 import ChapterEnd from '../features/quest/ChapterEnd.vue'
 import ObjectiveHud from '../features/quest/ObjectiveHud.vue'
 import { useQuestStore } from '../features/quest/stores/quest'
+import { useWalletStore } from '../features/wallet/stores/wallet'
 import GameCanvas from '../features/world/GameCanvas.vue'
 import { useWorldStore } from '../features/world/stores/world'
 
@@ -27,6 +30,8 @@ const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
 const binary = useBinaryStore()
+const coin = useCoinStore()
+const wallet = useWalletStore()
 const sound = useAudioStore()
 useAudioDirector()
 const quest = useQuestStore()
@@ -34,13 +39,15 @@ const world = useWorldStore()
 
 /** Alguma tela por cima do jogo já cuida da tecla Esc. */
 const overlayOpen = (): boolean =>
-  dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || quest.ending
+  dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || coin.isOpen || quest.ending
 
 function newGame(): void {
   world.newGame()
   journal.clear()
   lab.clearProgress()
   binary.clearProgress()
+  coin.clearProgress()
+  wallet.clear()
   quest.clear()
   game.start()
 }
@@ -70,6 +77,7 @@ function onKeydown(event: KeyboardEvent): void {
     !dialog.isOpen &&
     !lab.isOpen &&
     !binary.isOpen &&
+    !coin.isOpen &&
     !quest.ending
   ) {
     journal.toggle()
@@ -122,6 +130,7 @@ onBeforeUnmount(() => {
       <JournalPanel v-if="journal.isOpen" />
       <LabPanel v-if="lab.isOpen" />
       <BinaryPanel v-if="binary.isOpen" />
+      <CoinPanel v-if="coin.isOpen" />
       <MiniMap v-if="journal.has('abaco-de-bits')" />
       <ChapterEnd v-if="quest.ending" />
       <PauseMenu v-if="game.paused" />
@@ -133,6 +142,13 @@ onBeforeUnmount(() => {
         <button class="rounded bg-black/50 px-3 py-1 text-sm" @click="journal.toggle()">
           Diário (J)
         </button>
+        <span
+          v-if="journal.has('bit') || wallet.quantas > 0"
+          class="rounded bg-black/50 px-3 py-1 text-sm text-amber-300"
+          title="Quantas, a moeda do Vale"
+        >
+          ◈ {{ wallet.quantas }}
+        </span>
       </div>
     </template>
   </main>

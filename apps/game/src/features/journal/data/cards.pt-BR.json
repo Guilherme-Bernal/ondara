@@ -186,5 +186,12 @@
     "rarity": "common",
     "tagline": "Binary digit, 1948",
     "text": "O termo bit, de binary digit, foi sugerido pelo estatístico John Tukey. Shannon o usou em 1948, no artigo que fundou a teoria da informação, como unidade de medida de informação."
+  },
+  "moeda-do-bit": {
+    "name": "A moeda do Bit",
+    "kind": "fiction",
+    "rarity": "rare",
+    "tagline": "Cara, coroa ou as duas",
+    "text": "A moeda que o Bit achou no Vale ensina probabilidade: um lançamento não se prevê, muitos se aproximam da média, e um qubit inclinado mostra como a chance vem do ângulo. Jogo justo não dá lucro."
   }
 }

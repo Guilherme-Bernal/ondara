@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useJournalStore } from '../../journal/stores/journal'
 import { LEVELS } from '../../lab/levels'
+import { LEVELS as LEVELS_COIN } from '../../coin/levels'
+import { useCoinStore } from '../../coin/stores/coin'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
@@ -158,5 +160,24 @@ describe('useDialogStore', () => {
     const dialog = useDialogStore()
     dialog.open('schrodinger-intro')
     expect(dialog.style).toBe('footer')
+  })
+
+  it('o Bit abre a moeda, volta a abri-la e fecha o ciclo quando o jogo termina', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const coin = useCoinStore()
+    dialog.open('bit-intro')
+    finish(dialog)
+    expect(journal.has('bit')).toBe(true)
+    expect(coin.isOpen).toBe(true)
+    coin.close()
+    dialog.open('bit-intro')
+    expect(dialog.line).toContain('Voltou')
+    finish(dialog)
+    expect(coin.isOpen).toBe(true)
+    coin.close()
+    coin.completed = LEVELS_COIN.map((level) => level.id)
+    dialog.open('bit-intro')
+    expect(dialog.line).toContain('moeda justa')
   })
 })

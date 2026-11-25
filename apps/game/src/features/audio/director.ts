@@ -1,6 +1,8 @@
 import { computed, watch } from 'vue'
 
 import { useBinaryStore } from '../binary/stores/binary'
+import { useCoinStore } from '../coin/stores/coin'
+import { useWalletStore } from '../wallet/stores/wallet'
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useGameStore } from '../game/stores/game'
 import { useJournalStore } from '../journal/stores/journal'
@@ -41,6 +43,8 @@ export function useAudioDirector(): void {
   const world = useWorldStore()
   const lab = useLabStore()
   const binary = useBinaryStore()
+  const coin = useCoinStore()
+  const wallet = useWalletStore()
   const quest = useQuestStore()
   const dialog = useDialogStore()
   const journal = useJournalStore()
@@ -93,7 +97,12 @@ export function useAudioDirector(): void {
       audio.sfx('door')
     },
   )
-  for (const panel of [() => lab.isOpen, () => binary.isOpen, () => journal.isOpen]) {
+  for (const panel of [
+    () => lab.isOpen,
+    () => binary.isOpen,
+    () => coin.isOpen,
+    () => journal.isOpen,
+  ]) {
     watch(panel, (open) => {
       audio.sfx(open ? 'open' : 'close')
     })
@@ -111,6 +120,19 @@ export function useAudioDirector(): void {
       if (!opening) return
       audio.sfx('measure')
       audio.sfx(opening.success ? 'success' : 'fail', 0, MEASURE_DELAY)
+    },
+  )
+  watch(
+    () => coin.tick,
+    () => {
+      if (coin.tone === 'good') audio.sfx('correct')
+      else if (coin.tone === 'bad') audio.sfx('wrong')
+    },
+  )
+  watch(
+    () => wallet.gainTick,
+    () => {
+      audio.sfx('unlock', 0, 0.2)
     },
   )
   watch(

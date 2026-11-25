@@ -8,11 +8,19 @@ const dialogSchema = z.object({
   /** Carta que o jogador ganha ao terminar a conversa. */
   grantsCard: z.string().optional(),
   /** Minijogo aberto quando a conversa termina. */
-  opens: z.enum(['lab', 'binary', 'chapter-end']).optional(),
+  opens: z.enum(['lab', 'binary', 'coin', 'chapter-end']).optional(),
   /** Outro diálogo usado no lugar deste quando a condição é cumprida. */
   variant: z
     .object({
-      when: z.enum(['lab-done', 'ready', 'schrodinger-met', 'shannon-met', 'map-done']),
+      when: z.enum([
+        'lab-done',
+        'ready',
+        'schrodinger-met',
+        'shannon-met',
+        'bit-met',
+        'coin-done',
+        'map-done',
+      ]),
       use: z.string(),
     })
     .optional(),

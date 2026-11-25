@@ -2,9 +2,10 @@
 import { Engine } from '@ondara/engine'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
+import { useDialogStore } from '../dialog/stores/dialog'
 import { audio } from '../audio'
 import { useBinaryStore } from '../binary/stores/binary'
-import { useDialogStore } from '../dialog/stores/dialog'
+import { useCoinStore } from '../coin/stores/coin'
 import { useGameStore } from '../game/stores/game'
 import { useJournalStore } from '../journal/stores/journal'
 import { useLabStore } from '../lab/stores/lab'
@@ -16,6 +17,7 @@ const dialog = useDialogStore()
 const journal = useJournalStore()
 const lab = useLabStore()
 const binary = useBinaryStore()
+const coin = useCoinStore()
 const game = useGameStore()
 const quest = useQuestStore()
 const world = useWorldStore()
@@ -73,7 +75,13 @@ onMounted(() => {
 
 watch(
   () =>
-    dialog.isOpen || journal.isOpen || lab.isOpen || binary.isOpen || game.paused || quest.ending,
+    dialog.isOpen ||
+    journal.isOpen ||
+    lab.isOpen ||
+    binary.isOpen ||
+    coin.isOpen ||
+    game.paused ||
+    quest.ending,
   (paused) => {
     engine?.setPaused(paused)
   },
@@ -96,6 +104,7 @@ onBeforeUnmount(() => {
   journal.close()
   lab.close()
   binary.close()
+  coin.close()
 })
 </script>
 
@@ -109,6 +118,7 @@ onBeforeUnmount(() => {
         !journal.isOpen &&
         !lab.isOpen &&
         !binary.isOpen &&
+        !coin.isOpen &&
         !game.paused &&
         !quest.ending
       "
