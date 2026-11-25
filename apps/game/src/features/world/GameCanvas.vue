@@ -11,7 +11,9 @@ const dialog = useDialogStore()
 const journal = useJournalStore()
 const world = useWorldStore()
 const { map } = world
-const dialogByNpc = new Map(map.npcs.map((npc) => [npc.name, npc.dialog]))
+const interactables = [...map.npcs, ...map.readables]
+const dialogById = new Map(interactables.map((item) => [item.name, item.dialog]))
+const readableIds = new Set(map.readables.map((item) => item.name))
 let engine: Engine | undefined
 
 onMounted(() => {
@@ -20,13 +22,16 @@ onMounted(() => {
     canvas: canvas.value,
     map,
     spawn: world.spawn,
-    npcs: map.npcs.map((npc) => ({ id: npc.name, x: npc.x, y: npc.y, sprite: npc.sprite })),
+    npcs: [
+      ...map.npcs.map((npc) => ({ id: npc.name, x: npc.x, y: npc.y, sprite: npc.sprite })),
+      ...map.readables.map((item) => ({ id: item.name, x: item.x, y: item.y, visible: false })),
+    ],
     triggers: map.triggers.map((trigger) => ({ ...trigger, id: trigger.name })),
     onNearbyChange: (npcId) => {
       dialog.nearby = npcId
     },
     onInteract: (npcId) => {
-      const dialogId = dialogByNpc.get(npcId)
+      const dialogId = dialogById.get(npcId)
       if (dialogId) dialog.open(dialogId)
     },
     onTrigger: (zoneId) => {
@@ -58,7 +63,8 @@ onBeforeUnmount(() => {
       v-if="dialog.nearby && !dialog.isOpen && !journal.isOpen"
       class="absolute bottom-8 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-sm"
     >
-      <span class="text-glow font-bold">E</span> · Falar
+      <span class="text-glow font-bold">E</span> ·
+      {{ readableIds.has(dialog.nearby) ? 'Examinar' : 'Falar' }}
     </p>
   </div>
 </template>

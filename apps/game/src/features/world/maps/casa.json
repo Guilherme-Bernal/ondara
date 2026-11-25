@@ -12,7 +12,7 @@
       "name": "placeholder",
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 12,
+      "tilecount": 16,
       "columns": 4
     }
   ],
@@ -28,11 +28,11 @@
       "opacity": 1,
       "visible": true,
       "data": [
-        6, 6, 7, 7, 6, 7, 7, 6, 6, 6, 7, 7, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5,
-        5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8,
-        8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8, 8,
-        5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-        5, 6, 6, 6, 6, 6, 6, 6, 6, 11, 6, 6, 6, 6, 6, 6
+        6, 6, 11, 6, 7, 7, 6, 6, 7, 7, 6, 11, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5,
+        5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5,
+        8, 8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8,
+        8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+        5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 11, 6, 6, 6, 6, 6, 6
       ]
     },
     {
@@ -68,6 +68,28 @@
         },
         {
           "id": 3,
+          "name": "from-schrodinger",
+          "type": "spawn",
+          "x": 40,
+          "y": 24,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 4,
+          "name": "from-shannon",
+          "type": "spawn",
+          "x": 184,
+          "y": 24,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 5,
           "name": "schrodinger",
           "type": "npc",
           "x": 72,
@@ -82,7 +104,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 6,
           "name": "shannon",
           "type": "npc",
           "x": 152,
@@ -97,7 +119,31 @@
           ]
         },
         {
-          "id": 5,
+          "id": 7,
+          "name": "estante-sala-1",
+          "type": "readable",
+          "x": 80,
+          "y": 8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "estante-sala-1" }]
+        },
+        {
+          "id": 8,
+          "name": "estante-sala-2",
+          "type": "readable",
+          "x": 144,
+          "y": 8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "estante-sala-2" }]
+        },
+        {
+          "id": 9,
           "name": "saida",
           "type": "trigger",
           "x": 112,
@@ -107,6 +153,34 @@
           "visible": true,
           "properties": [
             { "name": "target", "type": "string", "value": "vale" },
+            { "name": "spawn", "type": "string", "value": "from-casa" }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "quarto-schrodinger",
+          "type": "trigger",
+          "x": 32,
+          "y": 0,
+          "width": 16,
+          "height": 16,
+          "visible": true,
+          "properties": [
+            { "name": "target", "type": "string", "value": "quarto-schrodinger" },
+            { "name": "spawn", "type": "string", "value": "from-casa" }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "quarto-shannon",
+          "type": "trigger",
+          "x": 176,
+          "y": 0,
+          "width": 16,
+          "height": 16,
+          "visible": true,
+          "properties": [
+            { "name": "target", "type": "string", "value": "quarto-shannon" },
             { "name": "spawn", "type": "string", "value": "from-casa" }
           ]
         }

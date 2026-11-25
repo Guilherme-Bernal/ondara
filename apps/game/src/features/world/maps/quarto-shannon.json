@@ -1,0 +1,159 @@
+{
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 10,
+  "height": 8,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "placeholder",
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 16,
+      "columns": 4
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "ground",
+      "width": 10,
+      "height": 8,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        6, 7, 7, 6, 14, 14, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 16, 6, 6, 13, 5, 5, 5, 5, 5, 5, 16,
+        6, 6, 13, 5, 5, 13, 13, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5,
+        12, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 11, 6, 6, 6, 6
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "default",
+          "type": "spawn",
+          "x": 88,
+          "y": 104,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "from-casa",
+          "type": "spawn",
+          "x": 88,
+          "y": 104,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 3,
+          "name": "estante",
+          "type": "readable",
+          "x": 32,
+          "y": 8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-estante" }]
+        },
+        {
+          "id": 4,
+          "name": "quadro",
+          "type": "readable",
+          "x": 80,
+          "y": 8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-quadro" }]
+        },
+        {
+          "id": 5,
+          "name": "bancada",
+          "type": "readable",
+          "x": 24,
+          "y": 48,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-bancada" }]
+        },
+        {
+          "id": 6,
+          "name": "teseu",
+          "type": "readable",
+          "x": 80,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-teseu" }]
+        },
+        {
+          "id": 7,
+          "name": "maquina",
+          "type": "readable",
+          "x": 136,
+          "y": 32,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-maquina" }]
+        },
+        {
+          "id": 8,
+          "name": "cama",
+          "type": "readable",
+          "x": 136,
+          "y": 88,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [{ "name": "dialog", "type": "string", "value": "sha-cama" }]
+        },
+        {
+          "id": 9,
+          "name": "saida",
+          "type": "trigger",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "visible": true,
+          "properties": [
+            { "name": "target", "type": "string", "value": "casa" },
+            { "name": "spawn", "type": "string", "value": "from-shannon" }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0"
+}

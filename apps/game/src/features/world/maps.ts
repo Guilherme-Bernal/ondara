@@ -1,12 +1,16 @@
 import { assertTriggerTargets, parseTiledMap, type WorldMap } from '@ondara/content'
 
 import casaJson from './maps/casa.json'
+import schrodingerJson from './maps/quarto-schrodinger.json'
+import shannonJson from './maps/quarto-shannon.json'
 import valeJson from './maps/vale.json'
 
 /** Todos os mapas do jogo, por id. Validados ao carregar, junto com as portas entre eles. */
 export const maps: ReadonlyMap<string, WorldMap> = new Map([
   ['casa', parseTiledMap(casaJson)],
   ['vale', parseTiledMap(valeJson)],
+  ['quarto-schrodinger', parseTiledMap(schrodingerJson)],
+  ['quarto-shannon', parseTiledMap(shannonJson)],
 ])
 assertTriggerTargets(maps)
 
