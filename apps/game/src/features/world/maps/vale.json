@@ -137,29 +137,6 @@
           ]
         },
         {
-          "id": 5,
-          "name": "fase",
-          "type": "npc",
-          "x": 344,
-          "y": 168,
-          "width": 0,
-          "height": 0,
-          "visible": true,
-          "point": true,
-          "properties": [
-            {
-              "name": "dialog",
-              "type": "string",
-              "value": "fase-intro"
-            },
-            {
-              "name": "sprite",
-              "type": "string",
-              "value": "fase"
-            }
-          ]
-        },
-        {
           "id": 6,
           "name": "bit",
           "type": "npc",
@@ -354,6 +331,29 @@
         },
         {
           "id": 16,
+          "name": "fase",
+          "type": "npc",
+          "x": 344,
+          "y": 168,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "dialog",
+              "type": "string",
+              "value": "fase-intro"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "fase"
+            }
+          ]
+        },
+        {
+          "id": 17,
           "name": "tomateiro",
           "type": "readable",
           "x": 360,
@@ -371,7 +371,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "porta-fase",
           "type": "trigger",
           "x": 384,
@@ -393,7 +393,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "from-casa-fase",
           "type": "spawn",
           "x": 392,
@@ -404,7 +404,7 @@
           "point": true
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "porta-mare",
           "type": "trigger",
           "x": 528,
@@ -426,7 +426,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "from-casa-mare",
           "type": "spawn",
           "x": 536,
@@ -437,7 +437,7 @@
           "point": true
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "porta-bit",
           "type": "trigger",
           "x": 48,
@@ -459,7 +459,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "from-casa-bit",
           "type": "spawn",
           "x": 56,
@@ -468,11 +468,58 @@
           "height": 0,
           "visible": true,
           "point": true
+        },
+        {
+          "id": 24,
+          "name": "erdos",
+          "type": "npc",
+          "x": 232,
+          "y": 424,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "dialog",
+              "type": "string",
+              "value": "erdos-intro"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "erdos"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "backus",
+          "type": "npc",
+          "x": 264,
+          "y": 424,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "dialog",
+              "type": "string",
+              "value": "backus-intro"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "backus"
+            }
+          ]
         }
       ]
     }
   ],
   "type": "map",
   "version": "1.10",
-  "tiledversion": "1.11.0"
+  "tiledversion": "1.11.0",
+  "nextobjectid": 26
 }

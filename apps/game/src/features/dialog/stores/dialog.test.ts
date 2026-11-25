@@ -9,6 +9,7 @@ import { LEVELS as LEVELS_FISHING } from '../../fishing/levels'
 import { useFishingStore } from '../../fishing/stores/fishing'
 import { LEVELS as LEVELS_GARDEN } from '../../garden/levels'
 import { useGardenStore } from '../../garden/stores/garden'
+import { useMarketStore } from '../../market/stores/market'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useLabStore } from '../../lab/stores/lab'
 import { useQuestStore } from '../../quest/stores/quest'
@@ -221,5 +222,27 @@ describe('useDialogStore', () => {
     garden.completed = LEVELS_GARDEN.map((level) => level.id)
     dialog.open('fase-intro')
     expect(dialog.line).toContain('melhor que o meu')
+  })
+
+  it('a dupla do mercadinho abre a loja, e cada um volta com a sua fala', () => {
+    const dialog = useDialogStore()
+    const journal = useJournalStore()
+    const market = useMarketStore()
+    dialog.open('erdos-intro')
+    finish(dialog)
+    expect(journal.has('erdos')).toBe(true)
+    expect(market.isOpen).toBe(true)
+    market.close()
+    dialog.open('erdos-intro')
+    expect(dialog.line).toContain('De volta')
+    finish(dialog)
+    expect(market.isOpen).toBe(true)
+    market.close()
+    dialog.open('backus-intro')
+    finish(dialog)
+    expect(journal.has('backus')).toBe(true)
+    market.close()
+    dialog.open('backus-intro')
+    expect(dialog.line).toContain('Voltou')
   })
 })

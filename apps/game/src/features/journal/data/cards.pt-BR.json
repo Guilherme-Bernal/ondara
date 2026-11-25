@@ -213,5 +213,93 @@
     "rarity": "rare",
     "tagline": "Tomate em superposição, receita de família",
     "text": "A receita da Dona Fase: 6 tomates no ponto, 1 cebola, 2 dentes de alho, sal e manjericão. Na horta dela cada tomate fica em dois canteiros até alguém olhar, os gêmeos nascem emaranhados, e o lucro vem de saber quanto colher."
+  },
+  "erdos": {
+    "name": "Paul Erdős",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1913–1996",
+    "tagline": "O matemático sem casa",
+    "text": "Matemático húngaro que viveu na estrada, com uma mala e sem endereço fixo, hospedado em casa de colegas. Escreveu mais de 1.500 artigos com mais de 500 coautores, e o \"número de Erdős\" mede a distância de colaboração até ele. Pagava recompensas por problemas difíceis."
+  },
+  "backus": {
+    "name": "John Backus",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1924–2007",
+    "tagline": "Fez o Fortran por preguiça",
+    "text": "Criou o Fortran na IBM, uma das primeiras linguagens de alto nível, e a notação BNF para descrever gramáticas. Ganhou o Prêmio Turing em 1977. Contava que boa parte do seu trabalho veio de querer evitar trabalho, como escrever código de máquina à mão."
+  },
+  "turing": {
+    "name": "Alan Turing",
+    "kind": "historical",
+    "rarity": "legendary",
+    "lifespan": "1912–1954",
+    "tagline": "A máquina que decide tudo",
+    "text": "Em 1936 descreveu a máquina de Turing, o modelo teórico de todo computador. Na Segunda Guerra ajudou a quebrar a cifra Enigma em Bletchley Park e, em 1950, propôs o jogo da imitação para perguntar se máquinas pensam."
+  },
+  "ada-lovelace": {
+    "name": "Ada Lovelace",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1815–1852",
+    "tagline": "A primeira a programar",
+    "text": "Em 1843 traduziu e ampliou um texto sobre a Máquina Analítica de Babbage. Suas notas trazem o que é visto como o primeiro algoritmo feito para uma máquina, e ela imaginou que máquinas poderiam manipular mais que números."
+  },
+  "marie-curie": {
+    "name": "Marie Curie",
+    "kind": "historical",
+    "rarity": "legendary",
+    "lifespan": "1867–1934",
+    "tagline": "Dois Nobel, duas ciências",
+    "text": "Pioneira da radioatividade, ganhou o Nobel de Física em 1903 e o de Química em 1911, pela descoberta do polônio e do rádio. Foi a primeira mulher a receber um Nobel e é a única a ganhá-lo em duas ciências diferentes."
+  },
+  "euler": {
+    "name": "Leonhard Euler",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1707–1783",
+    "tagline": "Sete pontes e um mapa de pontos",
+    "text": "Em 1736 resolveu o problema das sete pontes de Königsberg mostrando que era impossível cruzar todas só uma vez. Foi o início da teoria dos grafos. Também popularizou notações como f(x), e e i."
+  },
+  "emmy-noether": {
+    "name": "Emmy Noether",
+    "kind": "historical",
+    "rarity": "legendary",
+    "lifespan": "1882–1935",
+    "tagline": "Simetria vira conservação",
+    "text": "Em 1918 provou que cada simetria contínua de um sistema físico dá uma lei de conservação. Simetria no tempo, por exemplo, leva à conservação da energia. O teorema é um dos pilares da física moderna."
+  },
+  "mendeleev": {
+    "name": "Dmitri Mendeleev",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1834–1907",
+    "tagline": "A tabela com buracos",
+    "text": "Em 1869 organizou os elementos numa tabela periódica e deixou espaços vazios para elementos ainda desconhecidos. Previu propriedades do gálio, do germânio e do escândio, e a descoberta deles confirmou a ideia."
+  },
+  "feynman": {
+    "name": "Richard Feynman",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1918–1988",
+    "tagline": "Física com bongô e travessura",
+    "text": "Criou os diagramas de Feynman para calcular interações entre partículas e dividiu o Nobel de 1965. Gostava de bongôs, de abrir cofres e de piadas. Em 1986, na comissão do acidente da Challenger, mostrou com água gelada como a borracha de vedação perdia a elasticidade."
+  },
+  "dirac": {
+    "name": "Paul Dirac",
+    "kind": "historical",
+    "rarity": "rare",
+    "lifespan": "1902–1984",
+    "tagline": "A equação que previu a antimatéria",
+    "text": "Em 1928 escreveu uma equação que une mecânica quântica e relatividade e que previu a antimatéria. O pósitron foi descoberto em 1932. Dividiu o Nobel de 1933 com Schrödinger. Era famoso por falar pouquíssimo."
+  },
+  "fortran": {
+    "name": "Fortran",
+    "kind": "historical",
+    "rarity": "common",
+    "lifespan": "1957",
+    "tagline": "FORmula TRANslation",
+    "text": "Em 1957 a equipe de John Backus entregou na IBM o primeiro compilador Fortran, para o computador IBM 704. Programar passou de escrever código de máquina para escrever fórmulas. O Fortran ainda é usado em cálculo científico."
   }
 }

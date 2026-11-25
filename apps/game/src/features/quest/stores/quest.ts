@@ -51,6 +51,8 @@ export type Condition =
   | 'fishing-done'
   | 'fase-met'
   | 'garden-done'
+  | 'erdos-met'
+  | 'backus-met'
   | 'map-done'
 
 export const useQuestStore = defineStore('quest', () => {
@@ -113,6 +115,10 @@ export const useQuestStore = defineStore('quest', () => {
         return journal.has('dona-fase')
       case 'garden-done':
         return garden.done
+      case 'erdos-met':
+        return journal.has('erdos')
+      case 'backus-met':
+        return journal.has('backus')
       case 'map-done':
         return mapDone.value
       case 'ready':

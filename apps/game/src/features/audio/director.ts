@@ -4,6 +4,7 @@ import { useBinaryStore } from '../binary/stores/binary'
 import { useCoinStore } from '../coin/stores/coin'
 import { useFishingStore } from '../fishing/stores/fishing'
 import { useGardenStore } from '../garden/stores/garden'
+import { useMarketStore } from '../market/stores/market'
 import { useWalletStore } from '../wallet/stores/wallet'
 import { useDialogStore } from '../dialog/stores/dialog'
 import { useGameStore } from '../game/stores/game'
@@ -48,6 +49,7 @@ export function useAudioDirector(): void {
   const coin = useCoinStore()
   const fishing = useFishingStore()
   const garden = useGardenStore()
+  const market = useMarketStore()
   const wallet = useWalletStore()
   const quest = useQuestStore()
   const dialog = useDialogStore()
@@ -107,6 +109,7 @@ export function useAudioDirector(): void {
     () => coin.isOpen,
     () => fishing.isOpen,
     () => garden.isOpen,
+    () => market.isOpen,
     () => journal.isOpen,
   ]) {
     watch(panel, (open) => {
@@ -147,6 +150,13 @@ export function useAudioDirector(): void {
     () => {
       if (garden.tone === 'good') audio.sfx('correct')
       else if (garden.tone === 'bad') audio.sfx('wrong')
+    },
+  )
+  watch(
+    () => market.tick,
+    () => {
+      if (market.tone === 'good') audio.sfx('correct')
+      else if (market.tone === 'bad') audio.sfx('wrong')
     },
   )
   watch(

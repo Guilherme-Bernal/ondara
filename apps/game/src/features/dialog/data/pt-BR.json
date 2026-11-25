@@ -538,5 +538,51 @@
       "Lembra: colher cinco tomates costuma compensar. Nem de menos, nem de mais."
     ],
     "opens": "garden"
+  },
+  "erdos-intro": {
+    "speaker": "Erdős",
+    "grantsCard": "erdos",
+    "opens": "market",
+    "variant": {
+      "when": "erdos-met",
+      "use": "erdos-volta"
+    },
+    "lines": [
+      "Ah, um aprendiz! Paul Erdős, prazer. Não tenho casa, só uma mala e um cérebro aberto.",
+      "Hoje é a vila, amanhã é outro continente. O Backus vem junto, porque alguém precisa lembrar onde guardei o dinheiro.",
+      "Eu vendo curiosidades, e o Fascista Supremo guarda as provas mais bonitas num livro. Fascista Supremo é como eu chamo Deus, não leve a mal.",
+      "Aceito quantas. E se alguém falar em epsilon, não é a letra: é criança."
+    ]
+  },
+  "erdos-volta": {
+    "speaker": "Erdős",
+    "opens": "market",
+    "lines": [
+      "De volta! Tem desafio de palavras, recompensa por problema e as cartas do Backus.",
+      "Vem, a matemática é a única coisa que não pesa na mala."
+    ]
+  },
+  "backus-intro": {
+    "speaker": "Backus",
+    "grantsCard": "backus",
+    "opens": "market",
+    "variant": {
+      "when": "backus-met",
+      "use": "backus-volta"
+    },
+    "lines": [
+      "John Backus. Cuido do caixa, porque o Erdős esquece onde deixou o dinheiro, e o resto também.",
+      "Criei o Fortran porque odiava escrever código de máquina. Tudo que eu fiz na vida foi preguiça bem organizada.",
+      "Aqui a nota sai em três vias, com preenchimento entre as colunas sete e setenta e dois, como manda a tradição.",
+      "Quer ver as cartas? Cada uma conta uma história de gente que existiu de verdade."
+    ]
+  },
+  "backus-volta": {
+    "speaker": "Backus",
+    "opens": "market",
+    "lines": [
+      "Voltou. Troco em quantas, e o recibo vai em três vias.",
+      "Se o Erdős tentar te pagar em teorema, finja que entendeu."
+    ]
   }
 }

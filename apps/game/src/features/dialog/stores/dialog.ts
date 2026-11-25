@@ -5,6 +5,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { useCoinStore } from '../../coin/stores/coin'
 import { useFishingStore } from '../../fishing/stores/fishing'
 import { useGardenStore } from '../../garden/stores/garden'
+import { useMarketStore } from '../../market/stores/market'
 import { useBinaryStore } from '../../binary/stores/binary'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useLabStore } from '../../lab/stores/lab'
@@ -62,6 +63,7 @@ export const useDialogStore = defineStore('dialog', () => {
     if (opens === 'coin') useCoinStore().open()
     if (opens === 'fishing') useFishingStore().open()
     if (opens === 'garden') useGardenStore().open()
+    if (opens === 'market') useMarketStore().open()
     if (opens === 'chapter-end') useQuestStore().conclude()
   }
 

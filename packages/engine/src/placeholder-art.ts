@@ -223,6 +223,7 @@ function drawBoard(context: CanvasRenderingContext2D, ox: number, rng: () => num
   context.fillRect(ox, 1, TILE_SIZE, 14)
   context.fillStyle = '#1d3a30'
   context.fillRect(ox, 2, TILE_SIZE, 11)
+  context.fillStyle = '#e8e8f0'
   for (let x = 1; x < TILE_SIZE - 1; x++) {
     pixel(context, ox + x, 7 + Math.round(2.5 * Math.sin(x * 0.9)), '#e8e8f0')
   }
@@ -240,6 +241,7 @@ function drawBox(context: CanvasRenderingContext2D, ox: number, rng: () => numbe
   context.fillRect(ox + 2, 4, 12, 2)
   context.fillRect(ox + 2, 13, 12, 1)
   context.fillRect(ox + 7, 6, 2, 7)
+  context.fillStyle = '#7c5cff'
   for (const [x, y] of [
     [4, 8],
     [11, 10],
@@ -446,6 +448,7 @@ export function createTileTexture(): THREE.CanvasTexture {
   }
   return pixelTexture(context.canvas)
 }
+
 /** Textura do Ket (gato) em duas poses de caminhada lado a lado, olhando para a direita. */
 export function createPetTexture(): THREE.CanvasTexture {
   const context = createContext(TILE_SIZE * 2, TILE_SIZE)
@@ -605,12 +608,32 @@ const BIT_PALETTE: Palette = {
   boots: '#2a1c12',
 }
 
+const ERDOS_PALETTE: Palette = {
+  skin: '#e8c2a0',
+  hair: '#d0d0d8',
+  tunic: '#55606e',
+  scarf: '#c8c8d0',
+  lens: '#e8c2a0',
+  boots: '#2a2a32',
+}
+
+const BACKUS_PALETTE: Palette = {
+  skin: '#ecc8a8',
+  hair: '#3a2a22',
+  tunic: '#e8e8e0',
+  scarf: '#2f6fb0',
+  lens: '#2a2a32',
+  boots: '#3a3a48',
+}
+
 const NPC_PALETTES: ReadonlyMap<string, Palette> = new Map([
   ['schrodinger', NPC_PALETTE],
   ['shannon', SHANNON_PALETTE],
   ['mare', MARE_PALETTE],
   ['fase', FASE_PALETTE],
   ['bit', BIT_PALETTE],
+  ['erdos', ERDOS_PALETTE],
+  ['backus', BACKUS_PALETTE],
 ])
 
 /** Textura de um NPC parado, olhando para baixo. `look` escolhe a aparência. */
