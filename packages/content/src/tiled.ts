@@ -24,6 +24,8 @@ const objectSchema = z.object({
   type: z.string().default(''),
   x: z.number(),
   y: z.number(),
+  /** Propriedades personalizadas do Tiled. */
+  properties: z.array(z.object({ name: z.string(), value: z.unknown() })).default([]),
 })
 
 const objectLayerSchema = z.object({

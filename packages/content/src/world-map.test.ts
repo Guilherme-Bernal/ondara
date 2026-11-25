@@ -51,4 +51,42 @@ describe('parseTiledMap', () => {
     const layers = [{ type: 'tilelayer', name: 'ground', width: 2, height: 2, data: [1, 2, 3, 4] }]
     expect(() => parseTiledMap(tiledMap({ layers }))).toThrow(/spawn/)
   })
+
+  it('lê NPCs com a propriedade dialog', () => {
+    const layers = [
+      { type: 'tilelayer', name: 'ground', width: 2, height: 2, data: [1, 2, 3, 4] },
+      {
+        type: 'objectgroup',
+        name: 'objects',
+        objects: [
+          { name: 'spawn', type: 'spawn', x: 8, y: 8 },
+          {
+            name: 'erwin',
+            type: 'npc',
+            x: 24,
+            y: 8,
+            properties: [{ name: 'dialog', type: 'string', value: 'conversa' }],
+          },
+        ],
+      },
+    ]
+    expect(parseTiledMap(tiledMap({ layers })).npcs).toEqual([
+      { name: 'erwin', x: 1.5, y: 0.5, dialog: 'conversa' },
+    ])
+  })
+
+  it('rejeita NPC sem diálogo', () => {
+    const layers = [
+      { type: 'tilelayer', name: 'ground', width: 2, height: 2, data: [1, 2, 3, 4] },
+      {
+        type: 'objectgroup',
+        name: 'objects',
+        objects: [
+          { name: 'spawn', type: 'spawn', x: 8, y: 8 },
+          { name: 'mudo', type: 'npc', x: 24, y: 8 },
+        ],
+      },
+    ]
+    expect(() => parseTiledMap(tiledMap({ layers }))).toThrow(/dialog/)
+  })
 })
