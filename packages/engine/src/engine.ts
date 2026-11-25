@@ -46,7 +46,12 @@ export interface EngineOptions {
   readonly onNearbyChange?: (npcId: string | undefined) => void
   /** Chamado quando o jogador aperta E ou Enter perto de um NPC. */
   readonly onInteract?: (npcId: string) => void
+  /** Chamado a cada passo do herói enquanto ele anda (para o som dos passos). */
+  readonly onStep?: () => void
 }
+
+/** Quantos passos por segundo o herói dá andando. */
+const STEPS_PER_SECOND = 4
 
 const ZERO: Vec2 = { x: 0, y: 0 }
 
@@ -302,7 +307,11 @@ export class Engine {
     this.updateInteraction()
     this.facing = facingFrom(direction, this.facing)
     const moving = direction.x !== 0 || direction.y !== 0
+    const stepsBefore = Math.floor(this.walkTime * STEPS_PER_SECOND)
     if (moving) this.walkTime += frameSeconds
+    if (moving && Math.floor(this.walkTime * STEPS_PER_SECOND) !== stepsBefore) {
+      this.options.onStep?.()
+    }
     this.updateHeroFrame(moving)
     this.updatePet()
 
