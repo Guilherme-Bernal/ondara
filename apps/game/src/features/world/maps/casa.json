@@ -1,0 +1,119 @@
+{
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 14,
+  "height": 10,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "placeholder",
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 12,
+      "columns": 4
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "type": "tilelayer",
+      "name": "ground",
+      "width": 14,
+      "height": 10,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        6, 6, 7, 7, 6, 7, 7, 6, 6, 6, 7, 7, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5,
+        5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8,
+        8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8, 8, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 8, 8, 8, 8,
+        5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+        5, 6, 6, 6, 6, 6, 6, 6, 6, 11, 6, 6, 6, 6, 6, 6
+      ]
+    },
+    {
+      "id": 2,
+      "type": "objectgroup",
+      "name": "objects",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "default",
+          "type": "spawn",
+          "x": 120,
+          "y": 136,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 2,
+          "name": "from-vale",
+          "type": "spawn",
+          "x": 120,
+          "y": 136,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 3,
+          "name": "schrodinger",
+          "type": "npc",
+          "x": 72,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            { "name": "dialog", "type": "string", "value": "schrodinger-intro" },
+            { "name": "sprite", "type": "string", "value": "schrodinger" }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "shannon",
+          "type": "npc",
+          "x": 152,
+          "y": 56,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            { "name": "dialog", "type": "string", "value": "shannon-intro" },
+            { "name": "sprite", "type": "string", "value": "shannon" }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "saida",
+          "type": "trigger",
+          "x": 112,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "visible": true,
+          "properties": [
+            { "name": "target", "type": "string", "value": "vale" },
+            { "name": "spawn", "type": "string", "value": "from-casa" }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0"
+}
