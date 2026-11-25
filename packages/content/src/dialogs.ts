@@ -3,6 +3,10 @@ import { z } from 'zod'
 const dialogSchema = z.object({
   speaker: z.string().min(1),
   lines: z.array(z.string().min(1)).min(1),
+  /** Rodapé para NPCs comuns, tela cheia para personagens importantes. */
+  style: z.enum(['footer', 'fullscreen']).default('footer'),
+  /** Carta que o jogador ganha ao terminar a conversa. */
+  grantsCard: z.string().optional(),
 })
 
 const dialogsSchema = z.record(z.string(), dialogSchema)
@@ -19,4 +23,16 @@ export function parseDialogs(input: unknown): ReadonlyMap<string, Dialog> {
   if (!result.success)
     throw new DialogError(`Diálogos inválidos:\n${z.prettifyError(result.error)}`)
   return new Map(Object.entries(result.data))
+}
+
+/** Garante que todo `grantsCard` aponta para uma carta que existe. */
+export function assertCardsExist(
+  dialogs: ReadonlyMap<string, Dialog>,
+  cards: ReadonlyMap<string, unknown>,
+): void {
+  for (const [id, dialog] of dialogs) {
+    if (dialog.grantsCard !== undefined && !cards.has(dialog.grantsCard)) {
+      throw new DialogError(`O diálogo "${id}" dá a carta "${dialog.grantsCard}", que não existe.`)
+    }
+  }
 }
