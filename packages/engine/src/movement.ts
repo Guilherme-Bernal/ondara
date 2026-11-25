@@ -8,8 +8,18 @@ export interface Vec2 {
 /** Metade do lado da caixa de colisão do personagem, em tiles. */
 const HALF = 0.3
 
-function collides(map: TileMap, x: number, y: number): boolean {
+/** Metade do lado da caixa de colisão de um NPC, em tiles. */
+const BLOCKER_HALF = 0.4
+
+function hitsBlocker(blockers: readonly Vec2[], x: number, y: number): boolean {
+  return blockers.some(
+    (b) => Math.abs(b.x - x) < HALF + BLOCKER_HALF && Math.abs(b.y - y) < HALF + BLOCKER_HALF,
+  )
+}
+
+function collides(map: TileMap, blockers: readonly Vec2[], x: number, y: number): boolean {
   return (
+    hitsBlocker(blockers, x, y) ||
     isSolid(map, Math.floor(x - HALF), Math.floor(y - HALF)) ||
     isSolid(map, Math.floor(x + HALF), Math.floor(y - HALF)) ||
     isSolid(map, Math.floor(x - HALF), Math.floor(y + HALF)) ||
@@ -19,7 +29,8 @@ function collides(map: TileMap, x: number, y: number): boolean {
 
 /**
  * Move o personagem por `speed` tiles/s durante `dt` segundos, com colisão
- * resolvida por eixo para que ele deslize nas paredes.
+ * resolvida por eixo para que ele deslize nas paredes. `blockers` são pontos
+ * (centros de NPCs) que também bloqueiam o caminho.
  */
 export function move(
   map: TileMap,
@@ -27,11 +38,12 @@ export function move(
   direction: Vec2,
   speed: number,
   dt: number,
+  blockers: readonly Vec2[] = [],
 ): Vec2 {
   let { x, y } = position
   const nextX = x + direction.x * speed * dt
-  if (!collides(map, nextX, y)) x = nextX
+  if (!collides(map, blockers, nextX, y)) x = nextX
   const nextY = y + direction.y * speed * dt
-  if (!collides(map, x, nextY)) y = nextY
+  if (!collides(map, blockers, x, nextY)) y = nextY
   return { x, y }
 }
