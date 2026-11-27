@@ -1,21 +1,23 @@
 import { createRng, type Random } from '@ondara/quantum'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import { useJournalStore } from '../../journal/stores/journal'
 import { useWalletStore } from '../../wallet/stores/wallet'
-import { beat, biteAt, combined } from '../fishing'
+import { FINAL_CARD, LEVELS, REPEAT_INDEX, type FishingLevel } from '../levels'
 import {
-  AMPLITUDE_MARGIN,
-  COOLDOWN,
-  FINAL_CARD,
-  LEVELS,
-  PHASE_TARGETS,
-  REPEAT_INDEX,
-  START_PHASE,
-  THREE_TARGETS,
-  type FishingLevel,
-} from '../levels'
+  createSim,
+  frequencyHint,
+  step,
+  threshold,
+  tune,
+  tuning,
+  type FishConfig,
+  type Sim,
+} from '../sim'
+
+/** Lê o estado atual (o TypeScript não sabe que `step` o altera). */
+const statusOf = (current: Sim): Sim['status'] => current.status
 
 const STORAGE_KEY = 'ondara:fishing'
 
@@ -38,10 +40,33 @@ function save(ids: readonly string[]): void {
 }
 
 export type Tone = 'neutral' | 'good' | 'bad'
+export type PhaseInput = -1 | 0 | 1
 
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value))
-const snap = (degrees: number): number => clamp(Math.round(degrees / 5) * 5, 0, 360)
+/** O que a tela mostra a cada quadro. */
+export interface View {
+  progress: number
+  tension: number
+  tuning: number
+  threshold: number
+  youFreq: number
+  fishFreq: number
+  status: Sim['status']
+  hint: string
+  /** Explica, em palavras, o que as ondas estão fazendo agora. */
+  caption: string
+}
+
+const EMPTY_VIEW: View = {
+  progress: 0,
+  tension: 0,
+  tuning: 0,
+  threshold: 0.9,
+  youFreq: 0,
+  fishFreq: 0,
+  status: 'playing',
+  hint: '',
+  caption: '',
+}
 
 export const useFishingStore = defineStore('fishing', () => {
   const journal = useJournalStore()
@@ -50,24 +75,22 @@ export const useFishingStore = defineStore('fishing', () => {
   const completed = ref<string[]>(load())
   const levelIndex = ref(0)
   const levelDone = ref(false)
+  /** Página da explicação em exibição (-1 = jogando). O tempo fica parado enquanto ela aparece. */
+  const introPage = ref(-1)
   const message = ref('')
   const tone = ref<Tone>('neutral')
-  /** Sobe a cada resposta, para o som reagir mesmo quando o texto se repete. */
+  /** Sobe a cada aviso, para o som reagir mesmo quando o texto se repete. */
   const tick = ref(0)
   /** Quantas ganhas ao concluir a etapa atual agora (0 se já tinha concluído antes). */
   const earned = ref(0)
-  let random: Random = createRng(Date.now())
-
-  // Etapas de fase (duas e três ondas).
-  const phases = ref<number[]>([START_PHASE])
-  const targetIndex = ref(0)
-  // Etapas de pesca.
-  const t = ref(0)
-  const period = ref(3)
-  const cooldown = ref(0)
+  const fish = ref<readonly FishConfig[]>([])
+  const fishIndex = ref(0)
   const catches = ref(0)
-  const misses = ref(0)
-  const lastCatch = ref(false)
+  const escapes = ref(0)
+  /** A simulação do peixe atual. Não é reativa: a tela lê `view` a cada quadro. */
+  const sim = shallowRef<Sim | undefined>()
+  const view = ref<View>({ ...EMPTY_VIEW })
+  let random: Random = createRng(Date.now())
 
   const level = computed<FishingLevel | undefined>(() => LEVELS.at(levelIndex.value))
   const done = computed(() => LEVELS.every((l) => completed.value.includes(l.id)))
@@ -75,22 +98,7 @@ export const useFishingStore = defineStore('fishing', () => {
     const index = LEVELS.findIndex((l) => !completed.value.includes(l.id))
     return index === -1 ? LEVELS.length - 1 : index
   })
-  /** Soma das ondas, em %, para as etapas de fase. */
-  const amplitude = computed(() => {
-    const kind = level.value?.kind
-    if (kind === 'phase') return Math.round(combined([0, ...phases.value]) * 100)
-    if (kind === 'three') return Math.round(combined([0, ...phases.value]) * 100)
-    return 0
-  })
-  const goalAmplitude = computed(() => {
-    const kind = level.value?.kind
-    if (kind === 'phase') return PHASE_TARGETS.at(targetIndex.value)?.amplitude
-    if (kind === 'three') return THREE_TARGETS.at(targetIndex.value)?.amplitude
-    return undefined
-  })
-  /** Quanto a onda do peixe bate com a da linha agora (0 a 1). */
-  const beatNow = computed(() => beat(t.value, period.value))
-  const biting = computed(() => biteAt(t.value, period.value))
+  const total = computed(() => fish.value.length)
 
   function say(text: string, next: Tone): void {
     message.value = text
@@ -98,20 +106,71 @@ export const useFishingStore = defineStore('fishing', () => {
     tick.value++
   }
 
+  function hintFor(current: Sim): string {
+    if (current.status !== 'playing') return ''
+    const direction = frequencyHint(current)
+    if (direction === 1) return '▲ Suba a frequência da linha (↑)'
+    if (direction === -1) return '▼ Desça a frequência da linha (↓)'
+    if (tuning(current) < threshold(current)) return '◀ ▶ Gire a fase até a soma crescer'
+    return 'Segure assim!'
+  }
+
+  function captionFor(current: Sim): string {
+    if (current.status === 'caught') return 'Peixe fisgado!'
+    if (current.status === 'escaped') return 'A linha esticou demais e o peixe escapou.'
+    const match = tuning(current)
+    const sameFreq = frequencyHint(current) === 0
+    if (match >= threshold(current)) {
+      return 'Ondas em fase: crista com crista, a soma (branca) fica grande. Segure assim!'
+    }
+    if (!sameFreq) {
+      return 'Frequências diferentes: as ondas entram e saem de fase, por isso a soma pulsa. Iguale com ↑ e ↓.'
+    }
+    if (match < 0.6) {
+      return 'Ondas em oposição: crista com vale, uma anula a outra e a soma fica baixa. Gire a fase com ← e →.'
+    }
+    return 'Quase em fase! Ajuste um pouco mais com ← ou → até a soma crescer.'
+  }
+
+  function refresh(): void {
+    const current = sim.value
+    if (!current) {
+      view.value = { ...EMPTY_VIEW }
+      return
+    }
+    // Nas etapas finais a dica só aparece quando a linha começa a esticar.
+    const showHint = levelIndex.value <= 1 || current.tension > 0.3
+    view.value = {
+      progress: current.progress,
+      tension: current.tension,
+      tuning: tuning(current),
+      threshold: threshold(current),
+      youFreq: current.youFreq,
+      fishFreq: current.fishFreq,
+      status: current.status,
+      hint: showHint ? hintFor(current) : '',
+      caption: captionFor(current),
+    }
+  }
+
+  function startFish(assist = 0): void {
+    const config = fish.value.at(fishIndex.value)
+    sim.value = config ? createSim(config, random, assist) : undefined
+    refresh()
+  }
+
   function resetLevel(): void {
-    const kind = level.value?.kind
-    phases.value = kind === 'three' ? [START_PHASE, START_PHASE + 180] : [START_PHASE]
-    targetIndex.value = 0
-    period.value = 2.4 + random() * 1.2
-    t.value = random() * period.value
-    cooldown.value = 0
+    const current = level.value
+    fish.value = current ? current.fish(random) : []
+    fishIndex.value = 0
     catches.value = 0
-    misses.value = 0
-    lastCatch.value = false
+    escapes.value = 0
+    levelDone.value = false
+    introPage.value = current && current.intro.length > 0 ? 0 : -1
+    earned.value = 0
     message.value = ''
     tone.value = 'neutral'
-    levelDone.value = false
-    earned.value = 0
+    startFish()
   }
 
   function complete(): void {
@@ -143,80 +202,84 @@ export const useFishingStore = defineStore('fishing', () => {
     resetLevel()
   }
 
-  /** Etapas de fase: gira a fase da onda `which` (0 é a B, 1 a C). */
-  function setPhase(which: number, degrees: number): void {
-    const kind = level.value?.kind
-    if ((kind !== 'phase' && kind !== 'three') || levelDone.value) return
-    if (which < 0 || which >= phases.value.length) return
-    phases.value = phases.value.map((phase, i) => (i === which ? snap(degrees) : phase))
-  }
-
-  /** Etapas de fase: confere se a soma bate com a pedida. */
-  function lock(): void {
-    const kind = level.value?.kind
-    const goal = goalAmplitude.value
-    if ((kind !== 'phase' && kind !== 'three') || levelDone.value || goal === undefined) return
-    if (Math.abs(amplitude.value - goal) > AMPLITUDE_MARGIN) {
+  function onCaught(): void {
+    catches.value++
+    const current = level.value
+    if (current && current.perCatch > 0) wallet.earn(current.perCatch)
+    if (catches.value >= total.value) {
       say(
-        `A soma está em ${String(amplitude.value)}%, e o pedido é ${String(goal)}%. Mexa nas fases.`,
-        'bad',
-      )
-      return
-    }
-    const total = kind === 'phase' ? PHASE_TARGETS.length : THREE_TARGETS.length
-    if (targetIndex.value + 1 < total) {
-      targetIndex.value++
-      const next =
-        kind === 'phase'
-          ? PHASE_TARGETS.at(targetIndex.value)?.amplitude
-          : THREE_TARGETS.at(targetIndex.value)?.amplitude
-      say(`Isso! Agora leve a soma para ${String(next)}%.`, 'good')
-    } else {
-      say(
-        kind === 'phase'
-          ? 'Crista com crista soma, crista com vale cancela. É a interferência.'
-          : 'Três ondas igualmente defasadas se cancelam, e em fase somam tudo.',
+        catches.value === 1
+          ? 'Fisgou! Quando as ondas chegam em fase, a soma cresce e o peixe não escapa.'
+          : `Todos os ${String(total.value)} peixes! Você sabe sintonizar ondas.`,
         'good',
       )
       complete()
-    }
-  }
-
-  /** Etapas de pesca: o tempo corre (chamado a cada quadro, em segundos). */
-  function advance(dt: number): void {
-    const kind = level.value?.kind
-    if (kind !== 'timing' || levelDone.value || !isOpen.value) return
-    t.value += dt
-    if (cooldown.value > 0) cooldown.value = Math.max(0, cooldown.value - dt)
-  }
-
-  /** Etapas de pesca: puxa a linha agora. */
-  function pull(): void {
-    const current = level.value
-    if (current?.kind !== 'timing' || levelDone.value || cooldown.value > 0) return
-    if (biteAt(t.value, period.value)) {
-      catches.value++
-      lastCatch.value = true
-      if (current.perCatch > 0) wallet.earn(current.perCatch)
-      if (catches.value >= current.catches) {
-        say('Peixe! E essa foi a última. Esperar o pico da onda sempre compensa.', 'good')
-        complete()
-      } else {
-        say(`Peixe! ${String(catches.value)} de ${String(current.catches)}.`, 'good')
-      }
     } else {
-      misses.value++
-      lastCatch.value = false
-      cooldown.value = COOLDOWN
-      say('Fora de hora: as ondas estavam em desencontro e o peixe fugiu. Espere o pico.', 'bad')
+      say(
+        `Peixe ${String(catches.value)} de ${String(total.value)}! Aperte Enter para o próximo.`,
+        'good',
+      )
     }
   }
 
-  /** Depois de vencer a etapa: segue para a próxima ou, na pescaria, começa outra rodada. */
-  function next(): void {
-    if (!levelDone.value) return
-    if (levelIndex.value + 1 < LEVELS.length) levelIndex.value++
-    resetLevel()
+  function onEscaped(): void {
+    escapes.value++
+    say(
+      escapes.value >= 2
+        ? 'O peixe escapou de novo. Vou deixar a linha mais folgada na próxima. Enter tenta outra vez.'
+        : 'A linha esticou e o peixe escapou. Enter tenta outra vez, e fique de olho na sintonia.',
+      'bad',
+    )
+  }
+
+  /** Faz o tempo correr `dt` segundos, com a fase da linha girando conforme `input`. */
+  function advance(dt: number, input: PhaseInput): void {
+    const current = sim.value
+    if (!isOpen.value || levelDone.value || introPage.value >= 0 || current?.status !== 'playing')
+      return
+    step(current, Math.min(dt, 0.1), input, random)
+    const status = statusOf(current)
+    if (status === 'caught') onCaught()
+    else if (status === 'escaped') onEscaped()
+    refresh()
+  }
+
+  /** Sobe (+1) ou desce (-1) a frequência da linha um degrau. */
+  function tuneLine(direction: 1 | -1): void {
+    const current = sim.value
+    if (!current || levelDone.value || introPage.value >= 0) return
+    if (tune(current, direction)) refresh()
+  }
+
+  /** Enter: segue para o próximo peixe, tenta o mesmo de novo ou vai para a próxima etapa. */
+  function proceed(): void {
+    if (introPage.value >= 0) {
+      const pages = level.value?.intro.length ?? 0
+      introPage.value = introPage.value + 1 < pages ? introPage.value + 1 : -1
+      return
+    }
+    if (levelDone.value) {
+      if (levelIndex.value + 1 < LEVELS.length) levelIndex.value++
+      resetLevel()
+      return
+    }
+    const current = sim.value
+    if (current?.status === 'caught') {
+      fishIndex.value++
+      escapes.value = 0
+      message.value = ''
+      tone.value = 'neutral'
+      startFish()
+    } else if (current?.status === 'escaped') {
+      message.value = ''
+      tone.value = 'neutral'
+      startFish(escapes.value)
+    }
+  }
+
+  /** Reabre a explicação da etapa (o jogo fica em pausa). */
+  function showIntro(): void {
+    if (!levelDone.value) introPage.value = 0
   }
 
   function clearProgress(): void {
@@ -235,31 +298,25 @@ export const useFishingStore = defineStore('fishing', () => {
     levelIndex,
     level,
     levelDone,
+    introPage,
     message,
     tone,
     tick,
     earned,
-    phases,
-    targetIndex,
-    amplitude,
-    goalAmplitude,
-    t,
-    period,
-    cooldown,
+    fishIndex,
     catches,
-    misses,
-    lastCatch,
-    beatNow,
-    biting,
+    escapes,
+    total,
+    sim,
+    view,
     done,
     open,
     close,
     select,
-    setPhase,
-    lock,
     advance,
-    pull,
-    next,
+    tuneLine,
+    proceed,
+    showIntro,
     clearProgress,
     setRandom,
   }

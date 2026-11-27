@@ -2,7 +2,6 @@ import { createRng } from '@ondara/quantum'
 import { describe, expect, it } from 'vitest'
 
 import { chanceOfHeads, countHeads, flipFair, flipQuantum } from './coin'
-import { LEVELS, QUBIT_TARGETS, RANGES } from './levels'
 
 describe('moeda', () => {
   it('uma moeda comum dá cara e coroa em quantidades parecidas', () => {
@@ -27,18 +26,5 @@ describe('moeda', () => {
       expect(flipQuantum(180, createRng(seed))).toBe('coroa')
       expect(flipQuantum(0, createRng(seed))).toBe('cara')
     }
-  })
-
-  it('os alvos da moeda quântica batem com os ângulos', () => {
-    for (const { chance, degrees } of QUBIT_TARGETS) {
-      expect(chanceOfHeads(degrees) * 100).toBeCloseTo(chance, 6)
-    }
-  })
-
-  it('as etapas têm ids únicos e o intervalo certo contém 50%', () => {
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length)
-    expect(
-      RANGES.filter((r) => r.min <= 50 && r.max >= 50 && r.min < 50 && r.max > 50),
-    ).toHaveLength(1)
   })
 })

@@ -1,3 +1,4 @@
+import { createRng } from '@ondara/quantum'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -5,182 +6,124 @@ import { stubLocalStorage } from '../../../test-storage'
 import { useJournalStore } from '../../journal/stores/journal'
 import { useWalletStore } from '../../wallet/stores/wallet'
 import { LEVELS } from '../levels'
+import { frequencyHint, phaseGap } from '../sim'
 import { useFishingStore } from './fishing'
 
-type Fishing = ReturnType<typeof useFishingStore>
+const DT = 1 / 60
 
-/** Sorteio fixo: período 3 s (0,5 → 2,4+0,6) e começo exato no pico (t = 0). */
-const fixed = (): number => 0.5
-/** Faz o tempo da rodada cair no pico da onda. */
-function atPeak(fishing: Fishing): void {
-  fishing.t = Math.round(fishing.t / fishing.period) * fishing.period
-}
-/** Leva o tempo ao vale (peixe longe). */
-function atValley(fishing: Fishing): void {
-  fishing.t = (Math.round(fishing.t / fishing.period) + 0.5) * fishing.period
-}
+type Store = ReturnType<typeof useFishingStore>
 
-function winPhase(fishing: Fishing): void {
-  fishing.setPhase(0, 180)
-  fishing.lock()
-  fishing.setPhase(0, 0)
-  fishing.lock()
-}
-
-function winTiming(fishing: Fishing): void {
-  while (!fishing.levelDone) {
-    atPeak(fishing)
-    fishing.pull()
+/** Joga o peixe atual como um jogador atento: iguala a frequência e gira a fase. */
+function playFish(fishing: Store): void {
+  while (fishing.introPage >= 0) fishing.proceed()
+  let cooldown = 0
+  for (let frame = 0; frame < 60 * 120; frame++) {
+    const sim = fishing.sim
+    if (sim?.status !== 'playing') return
+    cooldown -= DT
+    const hint = frequencyHint(sim)
+    if (hint !== 0 && cooldown <= 0) {
+      fishing.tuneLine(hint)
+      cooldown = 0.25
+    }
+    const gap = phaseGap(sim)
+    fishing.advance(DT, hint !== 0 ? 0 : gap > 0.05 ? -1 : gap < -0.05 ? 1 : 0)
   }
 }
 
-function winThree(fishing: Fishing): void {
-  fishing.setPhase(0, 120)
-  fishing.setPhase(1, 240)
-  fishing.lock()
-  fishing.setPhase(0, 0)
-  fishing.setPhase(1, 0)
-  fishing.lock()
+/** Joga a etapa inteira, passando de peixe em peixe até concluir. */
+function playLevel(fishing: Store): void {
+  for (let guard = 0; guard < 30 && !fishing.levelDone; guard++) {
+    playFish(fishing)
+    if (!(fishing.levelDone as boolean)) fishing.proceed()
+  }
 }
 
-describe('useFishingStore', () => {
+describe('pesca (store)', () => {
   beforeEach(() => {
     stubLocalStorage()
     setActivePinia(createPinia())
   })
 
-  it('abre na primeira etapa, com a fase fora dos alvos', () => {
+  it('um jogador atento conclui todas as etapas, ganha quantas e as cartas', () => {
     const fishing = useFishingStore()
-    fishing.setRandom(fixed)
+    fishing.setRandom(createRng(5))
+    const journal = useJournalStore()
+    const wallet = useWalletStore()
     fishing.open()
-    expect(fishing.level?.id).toBe('ondas-somam')
-    expect(fishing.phases).toEqual([90])
-    expect(fishing.goalAmplitude).toBe(0)
-  })
-
-  it('duas ondas: recusa soma errada, aceita 0% e depois 100%, e paga com a carta', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    fishing.lock()
-    expect(fishing.tone).toBe('bad')
-    fishing.setPhase(0, 180)
-    expect(fishing.amplitude).toBe(0)
-    fishing.lock()
-    expect(fishing.targetIndex).toBe(1)
-    expect(fishing.levelDone).toBe(false)
-    fishing.setPhase(0, 0)
-    fishing.lock()
-    expect(fishing.levelDone).toBe(true)
-    expect(fishing.earned).toBe(3)
-    expect(useWalletStore().quantas).toBe(3)
-    expect(useJournalStore().has('experimento-de-young')).toBe(true)
-  })
-
-  it('o ângulo é limitado e arredondado de 5 em 5', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    fishing.setPhase(0, 999)
-    expect(fishing.phases[0]).toBe(360)
-    fishing.setPhase(0, 47)
-    expect(fishing.phases[0]).toBe(45)
-    fishing.setPhase(3, 10)
-    expect(fishing.phases).toEqual([45])
-  })
-
-  it('hora certa: puxar fora de hora espanta o peixe e só volta depois do descanso', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    winPhase(fishing)
-    fishing.next()
-    expect(fishing.level?.id).toBe('hora-certa')
-    atValley(fishing)
-    fishing.pull()
-    expect(fishing.misses).toBe(1)
-    expect(fishing.cooldown).toBeGreaterThan(0)
-    atPeak(fishing)
-    fishing.pull()
-    expect(fishing.catches).toBe(0)
-    fishing.advance(1.5)
-    atPeak(fishing)
-    fishing.pull()
-    expect(fishing.catches).toBe(1)
-  })
-
-  it('hora certa: três peixes concluem e pagam 5', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    winPhase(fishing)
-    fishing.next()
-    winTiming(fishing)
-    expect(fishing.catches).toBe(3)
-    expect(fishing.earned).toBe(5)
-    expect(useWalletStore().quantas).toBe(8)
-  })
-
-  it('o tempo só corre nas etapas de pesca', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    const before = fishing.t
-    fishing.advance(2)
-    expect(fishing.t).toBe(before)
-  })
-
-  it('três ondas: começa em 33%, aceita 0% e depois 100%', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    winPhase(fishing)
-    fishing.next()
-    winTiming(fishing)
-    fishing.next()
-    expect(fishing.level?.kind).toBe('three')
-    expect(fishing.amplitude).toBe(33)
-    winThree(fishing)
-    expect(fishing.levelDone).toBe(true)
-    expect(fishing.earned).toBe(8)
-  })
-
-  it('pescaria: cada peixe paga 1, sempre, e depois de pronta repete a rodada', () => {
-    const fishing = useFishingStore()
-    fishing.setRandom(fixed)
-    fishing.open()
-    winPhase(fishing)
-    fishing.next()
-    winTiming(fishing)
-    fishing.next()
-    winThree(fishing)
-    fishing.next()
-    expect(fishing.level?.id).toBe('pescaria')
-    const before = useWalletStore().quantas
-    winTiming(fishing)
-    expect(fishing.catches).toBe(5)
+    for (let i = 0; i < LEVELS.length; i++) {
+      expect(fishing.levelIndex).toBe(i)
+      playLevel(fishing)
+      expect(fishing.levelDone).toBe(true)
+      fishing.proceed()
+    }
     expect(fishing.done).toBe(true)
-    expect(useWalletStore().quantas).toBe(before + 5 + 4)
-    expect(useJournalStore().has('pescaria-de-ondas')).toBe(true)
-    fishing.next()
-    expect(fishing.level?.id).toBe('pescaria')
-    expect(fishing.catches).toBe(0)
-    const again = useWalletStore().quantas
-    winTiming(fishing)
-    expect(useWalletStore().quantas).toBe(again + 5)
+    expect(journal.collected).toContain('experimento-de-young')
+    expect(journal.collected).toContain('pescaria-de-ondas')
+    // 3+5+8+4 de recompensas + 5 peixes da pescaria.
+    expect(wallet.quantas).toBe(25)
   })
 
-  it('guarda o progresso, abre direto na pescaria depois de tudo e um jogo novo apaga', () => {
+  it('ficar parado não pesca: o peixe escapa e dá para tentar de novo', () => {
+    const fishing = useFishingStore()
+    fishing.setRandom(createRng(3))
+    fishing.open()
+    while (fishing.introPage >= 0) fishing.proceed()
+    for (let i = 0; i < 60 * 40 && fishing.view.status === 'playing'; i++) fishing.advance(DT, 0)
+    expect(fishing.view.status).toBe('escaped')
+    expect(fishing.catches).toBe(0)
+    expect(fishing.tone).toBe('bad')
+    fishing.proceed()
+    expect(fishing.view.status).toBe('playing')
+    expect(fishing.sim?.assist).toBe(1)
+  })
+
+  it('a pescaria final paga 1 quanta por peixe a cada rodada', () => {
+    const fishing = useFishingStore()
+    fishing.setRandom(createRng(9))
+    const wallet = useWalletStore()
+    fishing.completed = LEVELS.map((level) => level.id)
+    fishing.open()
+    expect(fishing.levelIndex).toBe(LEVELS.length - 1)
+    playLevel(fishing)
+    expect(wallet.quantas).toBe(5)
+    fishing.proceed()
+    playLevel(fishing)
+    expect(wallet.quantas).toBe(10)
+  })
+
+  it('a explicação para o tempo até ser lida e pode ser reaberta', () => {
+    const fishing = useFishingStore()
+    fishing.setRandom(createRng(2))
+    fishing.open()
+    expect(fishing.introPage).toBe(0)
+    const before = fishing.sim?.time ?? 0
+    for (let i = 0; i < 120; i++) fishing.advance(DT, 0)
+    expect(fishing.sim?.time).toBe(before)
+    const pages = fishing.level?.intro.length ?? 0
+    for (let i = 0; i < pages; i++) fishing.proceed()
+    expect(fishing.introPage).toBe(-1)
+    fishing.advance(DT, 0)
+    expect(fishing.sim?.time ?? 0).toBeGreaterThan(before)
+    fishing.showIntro()
+    expect(fishing.introPage).toBe(0)
+  })
+
+  it('a legenda explica o que as ondas fazem', () => {
+    const fishing = useFishingStore()
+    fishing.setRandom(createRng(2))
+    fishing.open()
+    while (fishing.introPage >= 0) fishing.proceed()
+    fishing.advance(DT, 0)
+    expect(fishing.view.caption.length).toBeGreaterThan(10)
+  })
+
+  it('limpar o progresso fecha e zera', () => {
     const fishing = useFishingStore()
     fishing.open()
-    fishing.completed = LEVELS.map((level) => level.id)
-    fishing.close()
-    fishing.open()
-    expect(fishing.level?.id).toBe('pescaria')
-    fishing.select(0)
-    expect(fishing.level?.id).toBe('ondas-somam')
+    fishing.completed = ['ondas-somam']
     fishing.clearProgress()
-    setActivePinia(createPinia())
-    expect(useFishingStore().completed).toEqual([])
+    expect(fishing.isOpen).toBe(false)
+    expect(fishing.completed).toEqual([])
   })
 })

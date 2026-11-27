@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
 
-import { beatPhase, type WaveShape } from './fishing'
 import { LEVELS } from './levels'
-import { drawWaves } from './render'
-import { useFishingStore } from './stores/fishing'
+import { drawScene, SCENE_HEIGHT, SCENE_WIDTH } from './render'
+import { useFishingStore, type PhaseInput } from './stores/fishing'
 
 const fishing = useFishingStore()
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
@@ -12,194 +11,256 @@ let frame = 0
 let last = 0
 let time = 0
 
-const timing = computed(() => fishing.level?.kind === 'timing')
-const sliders = computed(() => (fishing.level?.kind === 'three' ? ['B', 'C'] : ['B']))
-const lastStage = computed(() => fishing.levelIndex + 1 >= LEVELS.length)
+/** Direção que cada fonte de entrada está pedindo para girar a fase. */
+const keys = reactive({ left: false, right: false })
+const pointer = ref<PhaseInput>(0)
 
-const waves = computed<WaveShape[]>(() => {
-  if (timing.value) {
-    return [
-      { amplitude: 1, phase: 0 },
-      { amplitude: 1, phase: beatPhase(fishing.t, fishing.period) },
-    ]
-  }
-  return [{ amplitude: 1, phase: 0 }, ...fishing.phases.map((phase) => ({ amplitude: 1, phase }))]
+const input = computed<PhaseInput>(() => {
+  const key = (keys.right ? 1 : 0) - (keys.left ? 1 : 0)
+  if (key !== 0) return key > 0 ? 1 : -1
+  return pointer.value
 })
 
-function paint(): void {
-  const context = canvas.value?.getContext('2d')
-  if (context) drawWaves(context, 420, 150, waves.value, time)
-}
+const view = computed(() => fishing.view)
+const meter = (value: number): string => `${String(Math.round(value * 100))}%`
+const playing = computed(() => !fishing.levelDone && view.value.status === 'playing')
+const canProceed = computed(
+  () => fishing.introPage < 0 && (fishing.levelDone || view.value.status !== 'playing'),
+)
+const lastStage = computed(() => fishing.levelIndex + 1 >= LEVELS.length)
 
 function loop(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000)
+  const dt = (now - last) / 1000
   last = now
-  time += dt * 0.5
-  fishing.advance(dt)
-  paint()
+  time += dt
+  fishing.advance(dt, input.value)
+  const context = canvas.value?.getContext('2d')
+  if (context) drawScene(context, fishing.sim, time)
   frame = requestAnimationFrame(loop)
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.repeat && event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return
   if (event.code === 'Escape') {
     fishing.close()
-  } else if (event.code === 'Space' || event.code === 'Enter') {
-    event.preventDefault()
-    if (fishing.levelDone) fishing.next()
-    else if (timing.value) fishing.pull()
-    else fishing.lock()
-  } else if (event.code === 'ArrowLeft') {
-    fishing.setPhase(0, (fishing.phases[0] ?? 0) - 5)
-  } else if (event.code === 'ArrowRight') {
-    fishing.setPhase(0, (fishing.phases[0] ?? 0) + 5)
+    return
   }
+  if (event.code === 'ArrowLeft') keys.left = true
+  else if (event.code === 'ArrowRight') keys.right = true
+  else if (event.code === 'ArrowUp' && !event.repeat) fishing.tuneLine(1)
+  else if (event.code === 'ArrowDown' && !event.repeat) fishing.tuneLine(-1)
+  else if ((event.code === 'Enter' || event.code === 'Space') && !event.repeat) fishing.proceed()
+  else return
+  event.preventDefault()
 }
 
-watchEffect(paint)
+function onKeyup(event: KeyboardEvent): void {
+  if (event.code === 'ArrowLeft') keys.left = false
+  else if (event.code === 'ArrowRight') keys.right = false
+}
+
+function hold(direction: PhaseInput): void {
+  pointer.value = direction
+}
+
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('keyup', onKeyup)
   last = performance.now()
   frame = requestAnimationFrame(loop)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('keyup', onKeyup)
   cancelAnimationFrame(frame)
 })
 </script>
 
 <template>
   <section
-    class="fade-in absolute inset-0 z-20 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+    class="fade-in absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md"
     role="dialog"
     aria-label="Pescaria do Seu Maré"
   >
-    <div class="pixel-box flex w-full max-w-4xl flex-col gap-5 p-5 font-mono md:flex-row md:p-6">
-      <div class="flex shrink-0 flex-col items-center gap-3">
-        <p class="text-aurora text-xs tracking-widest">AS ONDAS DA LINHA</p>
+    <div class="pixel-box flex w-full max-w-4xl flex-col gap-4 p-4 font-mono md:flex-row md:p-6">
+      <div class="flex min-w-0 flex-col items-center gap-3">
         <div class="overflow-hidden border-4 border-black bg-black">
-          <canvas ref="canvas" width="420" height="150" class="block max-w-full" />
+          <canvas
+            ref="canvas"
+            :width="SCENE_WIDTH"
+            :height="SCENE_HEIGHT"
+            class="block max-w-full"
+            data-testid="fishing-canvas"
+          />
         </div>
         <p class="text-xs text-slate-400">
-          <span style="color: #a78bfa">A</span> ·
-          <span style="color: #67e8f9">B</span>
-          <template v-if="sliders.length > 1"> · <span style="color: #fbbf24">C</span></template>
-          · soma em branco
+          <span style="color: #a78bfa">sua linha</span> ·
+          <span style="color: #67e8f9">peixe</span> · soma em branco
         </p>
-        <div class="flex gap-1">
-          <span
-            v-for="(l, i) in LEVELS"
-            :key="l.id"
-            class="h-2 w-8"
-            :class="
-              fishing.completed.includes(l.id)
-                ? 'bg-aurora'
-                : i === fishing.levelIndex
-                  ? 'bg-slate-400'
-                  : 'bg-slate-700'
-            "
-          />
+
+        <div class="flex w-full max-w-md flex-col gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-20 text-slate-400">SINTONIA</span>
+            <div class="pixel-bar relative flex-1">
+              <div
+                :style="{
+                  width: meter(view.tuning),
+                  background: view.tuning >= view.threshold ? '#7ff0c0' : '#a78bfa',
+                }"
+              />
+              <span
+                class="absolute inset-y-0 w-0.5 bg-white"
+                :style="{ left: meter(view.threshold) }"
+                title="Sintonia mínima para fisgar"
+              />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-20 text-slate-400">CAPTURA</span>
+            <div class="pixel-bar flex-1">
+              <div :style="{ width: meter(view.progress) }" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-20 text-slate-400">LINHA</span>
+            <div class="pixel-bar flex-1">
+              <div
+                :style="{
+                  width: meter(view.tension),
+                  background: view.tension > 0.6 ? '#e8484f' : '#fbbf24',
+                }"
+              />
+            </div>
+          </div>
+          <p class="text-slate-400">
+            Frequência: linha {{ view.youFreq.toFixed(1) }} Hz · peixe
+            {{ view.fishFreq.toFixed(1) }} Hz
+          </p>
+        </div>
+
+        <div class="flex gap-2 text-sm select-none">
+          <button
+            class="pixel-btn px-3 py-2"
+            aria-label="Girar fase para a esquerda"
+            @pointerdown="hold(-1)"
+            @pointerup="hold(0)"
+            @pointerleave="hold(0)"
+          >
+            ◀
+          </button>
+          <button
+            class="pixel-btn px-3 py-2"
+            aria-label="Baixar frequência"
+            @click="fishing.tuneLine(-1)"
+          >
+            ▼ Hz
+          </button>
+          <button
+            class="pixel-btn px-3 py-2"
+            aria-label="Subir frequência"
+            @click="fishing.tuneLine(1)"
+          >
+            ▲ Hz
+          </button>
+          <button
+            class="pixel-btn px-3 py-2"
+            aria-label="Girar fase para a direita"
+            @pointerdown="hold(1)"
+            @pointerup="hold(0)"
+            @pointerleave="hold(0)"
+          >
+            ▶
+          </button>
         </div>
       </div>
 
-      <div v-if="fishing.level" class="flex min-w-0 flex-1 flex-col gap-4">
+      <div v-if="fishing.level" class="flex min-w-0 flex-1 flex-col gap-3">
         <p class="text-xs tracking-widest text-slate-400">
           PESCARIA DO SEU MARÉ · ETAPA {{ fishing.levelIndex + 1 }} / {{ LEVELS.length }}
         </p>
         <h2 class="text-glow text-lg font-bold tracking-widest uppercase">
           {{ fishing.level.title }}
         </h2>
-        <div class="flex flex-col gap-2 font-sans text-sm leading-relaxed text-slate-300">
-          <p v-for="line in fishing.level.lesson" :key="line">{{ line }}</p>
+        <div
+          v-if="fishing.introPage >= 0"
+          class="flex flex-col gap-3 border-2 border-violet-400/60 bg-black/40 p-3"
+          data-testid="fishing-intro"
+        >
+          <p class="text-xs tracking-widest text-violet-300">
+            COMO FUNCIONA · {{ fishing.introPage + 1 }} / {{ fishing.level.intro.length }}
+          </p>
+          <p class="font-sans text-sm leading-relaxed text-slate-200">
+            {{ fishing.level.intro[fishing.introPage] }}
+          </p>
+          <button
+            class="pixel-btn self-start px-4 py-2"
+            data-testid="fishing-intro-next"
+            @click="fishing.proceed()"
+          >
+            {{
+              fishing.introPage + 1 < fishing.level.intro.length
+                ? 'Continuar ⏎'
+                : 'Entendi, vamos pescar ⏎'
+            }}
+          </button>
         </div>
         <p class="text-aurora text-sm">▸ {{ fishing.level.goal }}</p>
-
-        <div v-if="timing" class="flex flex-col items-center gap-3">
-          <div class="w-full max-w-sm">
-            <div class="pixel-bar">
-              <div
-                class="bg-aurora"
-                :style="{ width: `${String(Math.round(fishing.beatNow * 100))}%` }"
-              />
-            </div>
-            <p
-              class="mt-1 text-center text-xs"
-              :class="fishing.biting ? 'text-glow font-bold' : 'text-slate-400'"
-            >
-              {{
-                fishing.biting ? 'O PEIXE ESTÁ MORDENDO! PUXE!' : 'As ondas estão em desencontro...'
-              }}
-            </p>
-          </div>
-          <button
-            class="pixel-btn px-6 py-2 text-sm"
-            :disabled="fishing.levelDone || fishing.cooldown > 0"
-            @click="fishing.pull()"
-          >
-            {{ fishing.cooldown > 0 ? 'Peixe assustado...' : 'Puxar a linha (Espaço)' }}
-          </button>
-          <p class="text-xs text-slate-400">
-            Peixes: {{ fishing.catches }} / {{ fishing.level.catches }} · Fugiram:
-            {{ fishing.misses }}
-          </p>
-        </div>
-
-        <div v-else class="flex flex-col items-center gap-3">
-          <label
-            v-for="(name, i) in sliders"
-            :key="name"
-            class="flex w-full max-w-sm flex-col gap-1 text-xs text-slate-300"
-          >
-            Fase da onda {{ name }}:
-            <span class="text-glow font-bold">{{ fishing.phases[i] }}°</span>
-            <input
-              type="range"
-              min="0"
-              max="360"
-              step="5"
-              :value="fishing.phases[i]"
-              :disabled="fishing.levelDone"
-              @input="fishing.setPhase(i, Number(($event.target as HTMLInputElement).value))"
-            />
-          </label>
-          <p class="text-sm">
-            Soma: <span class="text-glow font-bold">{{ fishing.amplitude }}%</span>
-            <template v-if="fishing.goalAmplitude !== undefined && !fishing.levelDone">
-              · Pedido: <span class="text-aurora font-bold">{{ fishing.goalAmplitude }}%</span>
-            </template>
-          </p>
-          <button
-            class="pixel-btn px-5 py-2 text-sm"
-            :disabled="fishing.levelDone"
-            @click="fishing.lock()"
-          >
-            Conferir (Enter)
-          </button>
-        </div>
-
+        <p class="text-xs text-slate-400">
+          Peixe {{ Math.min(fishing.fishIndex + 1, fishing.total) }} de {{ fishing.total }} ·
+          pescados: {{ fishing.catches }}
+        </p>
+        <p
+          v-if="fishing.introPage < 0 && playing && view.hint"
+          class="text-sm text-amber-300"
+          data-testid="fishing-hint"
+        >
+          {{ view.hint }}
+        </p>
+        <p
+          v-if="fishing.introPage < 0 && view.caption"
+          class="font-sans text-sm leading-relaxed text-slate-300"
+          data-testid="fishing-caption"
+        >
+          {{ view.caption }}
+        </p>
         <p
           v-if="fishing.message"
-          class="font-sans text-sm leading-relaxed"
-          :class="{
-            'text-emerald-300': fishing.tone === 'good',
-            'text-rose-300': fishing.tone === 'bad',
-            'text-slate-200': fishing.tone === 'neutral',
-          }"
+          class="font-sans text-sm"
+          :class="fishing.tone === 'good' ? 'text-emerald-300' : 'text-rose-300'"
+          data-testid="fishing-message"
         >
           {{ fishing.message }}
         </p>
-        <p v-if="fishing.levelDone && fishing.earned > 0" class="text-glow text-sm font-bold">
-          +{{ fishing.earned }} quantas!
+        <p v-if="fishing.levelDone && fishing.earned > 0" class="text-aurora text-sm">
+          ◈ +{{ fishing.earned }} quantas
         </p>
-        <button
-          v-if="fishing.levelDone"
-          class="pixel-btn self-end px-4 py-2 text-sm"
-          @click="fishing.next()"
-        >
-          {{ lastStage ? 'Outra rodada (Enter)' : 'Próxima etapa (Enter)' }}
-        </button>
-        <p class="mt-auto text-xs text-slate-500">
-          Espaço puxa a linha · setas giram a fase da onda B · Esc sai e guarda o progresso
+        <div class="mt-auto flex flex-wrap gap-2">
+          <button
+            v-if="canProceed"
+            class="pixel-btn px-4 py-2"
+            data-testid="fishing-next"
+            @click="fishing.proceed()"
+          >
+            {{
+              fishing.levelDone
+                ? lastStage
+                  ? 'Mais uma rodada ⏎'
+                  : 'Próxima etapa ⏎'
+                : view.status === 'escaped'
+                  ? 'Tentar de novo ⏎'
+                  : 'Próximo peixe ⏎'
+            }}
+          </button>
+          <button
+            v-if="fishing.introPage < 0 && !fishing.levelDone"
+            class="pixel-btn px-4 py-2"
+            @click="fishing.showIntro()"
+          >
+            Ver explicação
+          </button>
+          <button class="pixel-btn px-4 py-2" @click="fishing.close()">Sair (Esc)</button>
+        </div>
+        <p class="text-xs text-slate-500">
+          ← → gira a fase (segure) · ↑ ↓ muda a frequência · Enter confirma
         </p>
       </div>
     </div>

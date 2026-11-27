@@ -1,190 +1,220 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { blochLength, blochVector, type BlochVector } from '@ondara/quantum'
+import { BlochView } from '@ondara/engine'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { ASLEEP, AWAKE, SPRITE_HEIGHT, SPRITE_WIDTH } from './ket-sprite'
-import { GATES, LEVELS, TEXTS, type GateName } from './levels'
+import { GATES, LEVELS, run, type GateName } from './levels'
 import { useLabStore } from './stores/lab'
 
-const GATE_KEYS: Readonly<Record<string, GateName>> = { KeyX: 'X', KeyH: 'H', KeyZ: 'Z' }
-/** Abaixo disso a probabilidade conta como zero e a fase deixa de fazer sentido. */
-const MIN_PROBABILITY = 1e-6
-const DIAL_RADIUS = 30
-const PIXEL = 14
+const GATE_KEYS: Readonly<Record<string, GateName>> = {
+  KeyX: 'X',
+  KeyH: 'H',
+  KeyZ: 'Z',
+  KeyS: 'S',
+  KeyT: 'T',
+  KeyN: 'CNOT',
+}
+const KEY_LABEL: Readonly<Record<GateName, string>> = {
+  X: 'X',
+  H: 'H',
+  Z: 'Z',
+  S: 'S',
+  T: 'T',
+  CNOT: 'N',
+}
 const COLORS: Readonly<Record<string, string>> = {
   k: '#7c5cff',
   o: '#d9ceff',
   e: '#5ee1ff',
   p: '#ff9ec7',
 }
-
-const INTRO = [
-  {
-    title: 'O Ket é um qubit',
-    text: 'Um bit comum é 0 ou 1. O Ket, que é um qubit, pode estar dormindo (0), acordado (1) ou nos dois ao mesmo tempo, em superposição. Quando ele está nos dois, você vê um fantasma duplo.',
-  },
-  {
-    title: 'As barras são chances',
-    text: 'Você nunca escolhe o resultado. As barras mostram a chance de cada lado, e o seu trabalho é mexer nessas chances com as portas.',
-  },
-  {
-    title: 'Portas e a caixa',
-    text: 'Cada porta é um botão que muda o Ket. Quando as barras estiverem como o objetivo pede, abra a caixa: isso é a medição, e o Ket decide de verdade, sorteando pelas chances.',
-  },
-] as const
+const CANVAS_WIDTH = 560
+const CANVAS_HEIGHT = 330
+/** Segundos entre um passo e outro ao reproduzir o circuito. */
+const REPLAY_SECONDS = 1.1
+/** Vetor de Bloch menor que isso conta como "no centro". */
+const CENTER = 0.05
 
 const lab = useLabStore()
-const showHint = ref(false)
-/** Página da introdução, ou -1 quando ela está fechada. Abre sozinha na primeira vez. */
-const intro = ref(lab.completed.length === 0 ? 0 : -1)
+const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
+let view: BlochView | undefined
+let replayTimer = 0
+const replaying = ref(false)
 
-const text = computed(() => TEXTS[lab.level?.id ?? ''])
+const text = computed(() => lab.text)
+const level = computed(() => lab.level)
+const qubitList = computed(() => (lab.qubits > 1 ? [0, 1] : [0]))
+const probabilities = computed(() => lab.state.probabilities())
 const probabilityOne = computed(() => lab.state.probabilityOfOne(0))
 const probabilityZero = computed(() => 1 - probabilityOne.value)
-const introPage = computed(() => INTRO[intro.value])
+const percent = (value: number): string => `${String(Math.round(value * 100))}%`
+const basisName = (index: number): string => `|${index.toString(2).padStart(lab.qubits, '0')}⟩`
+const lengths = computed(() => qubitList.value.map((q) => blochLength(blochVector(lab.state, q))))
+const entangled = computed(() => lab.qubits > 1 && lengths.value.every((length) => length < CENTER))
+const finished = computed(() => lab.opening?.success === true && lab.allDone)
 
 const status = computed(() => {
-  if (probabilityOne.value > 1 - MIN_PROBABILITY) return 'acordado'
-  if (probabilityOne.value < MIN_PROBABILITY) return 'dormindo'
+  if (probabilityOne.value > 0.999999) return 'acordado'
+  if (probabilityOne.value < 0.000001) return 'dormindo'
   return 'em superposição'
 })
 
+/** Frase que conta o que está acontecendo, em palavras. */
 const coach = computed(() => {
   if (lab.opening) return ''
-  if (lab.goalMet) return 'Pronto! As chances estão como o objetivo pede. Agora abra a caixa.'
-  if (lab.applied.length === 0) return text.value?.start ?? ''
-  return 'Ainda não é o objetivo. Olhe as barras e continue, ou desfaça a última porta.'
-})
-
-/** Fase do |1> em relação ao |0>, em radianos, ou undefined se o qubit está só de um lado. */
-const phase = computed(() => {
-  const a0 = lab.state.amplitude(0)
-  const a1 = lab.state.amplitude(1)
-  if (lab.state.probability(0) < MIN_PROBABILITY || lab.state.probability(1) < MIN_PROBABILITY) {
-    return undefined
+  if (lab.matches) return 'A seta está no alvo azul! Abra a caixa para conferir.'
+  if (lab.applied.length === 0)
+    return 'Escolha uma porta para começar. Cada porta gira a seta na esfera.'
+  if (entangled.value) {
+    return 'As setas encolheram até o centro: cada qubit sozinho ficou 50% e 50%, e a informação está na ligação entre eles.'
   }
-  return Math.atan2(a1.im * a0.re - a1.re * a0.im, a1.re * a0.re + a1.im * a0.im)
+  if (lab.full) return 'Acabaram os espaços do circuito. Desfaça uma porta ou recomece.'
+  return 'Ainda não chegou ao alvo. Olhe a esfera e continue, ou desfaça a última porta.'
 })
-const pointer = computed(() => {
-  const angle = phase.value ?? 0
-  return {
-    x: 40 + DIAL_RADIUS * Math.cos(angle),
-    y: 40 - DIAL_RADIUS * Math.sin(angle),
+
+const circuitWidth = computed(() => 40 + (level.value?.maxSteps ?? 4) * 56)
+
+function boxX(index: number): number {
+  return 24 + index * 56
+}
+function wireY(qubit: number): number {
+  return 26 + qubit * 46
+}
+
+function vectorsOf(count = lab.applied.length): BlochVector[] {
+  const state = run(lab.applied.slice(0, count), lab.qubits)
+  return qubitList.value.map((q) => blochVector(state, q))
+}
+
+/** Onde a seta fica depois de medir: no polo correspondente ao resultado de cada qubit. */
+function collapsedVectors(outcome: number): BlochVector[] {
+  return qubitList.value.map((q) => ({ x: 0, y: 0, z: (outcome >> q) & 1 ? -1 : 1 }))
+}
+
+function syncTargets(): void {
+  const current = level.value
+  if (!view || !current) return
+  view.setTargets(
+    qubitList.value.map((q) => {
+      const vector = blochVector(current.target, q)
+      return blochLength(vector) < CENTER ? undefined : vector
+    }),
+  )
+}
+
+function syncVectors(): void {
+  if (!view || replaying.value) return
+  view.setVectors(lab.opening ? collapsedVectors(lab.opening.outcome) : vectorsOf())
+}
+
+function stopReplay(): void {
+  window.clearTimeout(replayTimer)
+  replaying.value = false
+}
+
+/** Reproduz o circuito passo a passo a partir do |0>, para ver a seta fazendo cada giro. */
+function replay(): void {
+  if (!view || lab.applied.length === 0 || lab.opening) return
+  stopReplay()
+  replaying.value = true
+  view.snap(vectorsOf(0))
+  let count = 0
+  const next = (): void => {
+    count++
+    view?.setVectors(vectorsOf(count))
+    if (count >= lab.applied.length) {
+      replaying.value = false
+      return
+    }
+    replayTimer = window.setTimeout(next, REPLAY_SECONDS * 1000)
   }
-})
+  replayTimer = window.setTimeout(next, 450)
+}
 
-const percent = (value: number): string => `${String(Math.round(value * 100))}%`
-const finished = computed(() => lab.opening?.success === true && lab.allDone)
-
-function nextIntro(): void {
-  intro.value = intro.value + 1 < INTRO.length ? intro.value + 1 : -1
+function enterLevel(): void {
+  stopReplay()
+  if (!view) return
+  view.setCount(lab.qubits)
+  syncTargets()
+  view.snap(vectorsOf(0))
 }
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.repeat) return
   if (event.code === 'Escape') {
     lab.close()
-  } else if (event.code === 'Enter' || event.code === 'Space') {
+    return
+  }
+  if (event.code === 'Enter' || event.code === 'Space') {
     event.preventDefault()
-    if (intro.value >= 0) nextIntro()
-    else if (lab.opening) lab.proceed()
+    if (lab.introPage >= 0 || lab.opening) lab.proceed()
     else lab.openBox()
-  } else if (intro.value < 0 && event.code === 'Backspace') {
+  } else if (lab.introPage < 0 && event.code === 'Backspace') {
     lab.undo()
-  } else if (intro.value < 0) {
+  } else if (lab.introPage < 0 && event.code === 'Digit1') lab.selectQubit(0)
+  else if (lab.introPage < 0 && event.code === 'Digit2') lab.selectQubit(1)
+  else if (lab.introPage < 0) {
     const gate = GATE_KEYS[event.code]
     if (gate) lab.apply(gate)
   }
 }
 
+watch(() => lab.state, syncVectors)
+watch(() => lab.opening, syncVectors)
 watch(
-  () => lab.levelIndex,
+  () => lab.applied.length,
   () => {
-    showHint.value = false
+    stopReplay()
+    syncVectors()
   },
 )
+watch(() => lab.levelIndex, enterLevel)
+
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  if (canvas.value) {
+    view = new BlochView(canvas.value)
+    view.resize(CANVAS_WIDTH, CANVAS_HEIGHT)
+    enterLevel()
+  }
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  stopReplay()
+  view?.dispose()
+  view = undefined
 })
 </script>
 
 <template>
   <section
-    v-if="lab.level && text"
-    class="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-black/85 p-6 backdrop-blur-md"
+    v-if="level && text"
+    class="fade-in absolute inset-0 z-20 flex items-start justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md md:items-center"
     role="dialog"
     aria-label="Laboratório do Ket"
   >
-    <div class="pixel-box w-full max-w-3xl p-6 font-mono">
-      <header class="mb-4 flex items-center justify-between gap-4">
-        <h2 class="text-glow text-xl font-bold tracking-widest">A CAIXA DO KET</h2>
-        <div class="flex items-center gap-2">
-          <nav class="flex gap-2" aria-label="Fases">
-            <button
-              v-for="(level, index) in LEVELS"
-              :key="level.id"
-              class="pixel-btn h-9 w-9 text-sm font-bold"
-              :class="
-                index === lab.levelIndex
-                  ? 'border-glow text-glow'
-                  : lab.completed.includes(level.id)
-                    ? 'text-emerald-300'
-                    : 'text-slate-400'
-              "
-              :disabled="!lab.isUnlocked(index)"
-              :title="`Fase ${String(index + 1)}`"
-              @mousedown.prevent
-              @click="lab.select(index)"
-            >
-              {{ index + 1 }}
-            </button>
-          </nav>
-          <button
-            class="pixel-btn h-9 w-9 text-sm font-bold text-amber-200"
-            title="Como funciona"
-            @mousedown.prevent
-            @click="intro = 0"
-          >
-            ?
-          </button>
+    <div class="pixel-box flex w-full max-w-6xl flex-col gap-4 p-4 font-mono md:flex-row md:p-6">
+      <div class="flex min-w-0 flex-col items-center gap-3">
+        <div class="overflow-hidden border-4 border-black bg-black">
+          <canvas
+            ref="canvas"
+            :width="CANVAS_WIDTH"
+            :height="CANVAS_HEIGHT"
+            class="block max-w-full cursor-grab touch-none"
+            data-testid="lab-canvas"
+          />
         </div>
-      </header>
-
-      <div v-if="introPage" class="border-glow/70 bg-black/60 mb-2 border-2 p-5">
-        <p class="text-aurora mb-1 text-xs">COMO FUNCIONA · {{ intro + 1 }}/{{ INTRO.length }}</p>
-        <h3 class="text-glow mb-2 text-lg font-bold">{{ introPage.title }}</h3>
-        <p class="mb-4 leading-relaxed">{{ introPage.text }}</p>
-        <div class="flex gap-3">
-          <button class="pixel-btn px-4 py-2 text-sm" @mousedown.prevent @click="nextIntro()">
-            {{ intro + 1 < INTRO.length ? 'Próximo ▸' : 'Entendi, vamos lá' }}
-          </button>
-          <button class="text-sm text-slate-400 underline" @mousedown.prevent @click="intro = -1">
-            Pular
-          </button>
-        </div>
-      </div>
-
-      <template v-else>
-        <h3 class="mb-1 text-lg font-semibold">{{ text.title }}</h3>
-        <p class="mb-3 font-sans leading-relaxed text-slate-300">{{ text.story }}</p>
-        <p class="mb-3 text-sm">
-          <span class="text-glow mr-2 font-bold">OBJETIVO:</span>
-          <span class="font-sans"> {{ text.goal }}</span>
-          <span v-if="lab.goalMet && !lab.opening" class="ml-2 text-emerald-300">✓ pronto</span>
+        <p class="text-xs text-slate-400">
+          Arraste para girar · <span style="color: #fbbf24">seta</span> = estado do qubit ·
+          <span style="color: #67e8f9">anel azul</span> = alvo
         </p>
 
-        <div v-if="coach" class="bg-aurora/15 border-aurora/70 mb-4 border-2 px-3 py-2 text-sm">
-          <span class="text-aurora mr-2 font-bold">▸ AGORA:</span>
-          <span class="font-sans"> {{ coach }}</span>
-        </div>
-
-        <div class="mb-5 flex flex-wrap items-center gap-6">
-          <figure class="text-center" aria-label="O Ket">
+        <div class="flex w-full max-w-xl flex-wrap items-center gap-4">
+          <figure v-if="lab.qubits === 1" class="text-center" aria-label="O Ket">
             <svg
-              :width="SPRITE_WIDTH * PIXEL"
-              :height="SPRITE_HEIGHT * PIXEL"
+              :width="SPRITE_WIDTH * 8"
+              :height="SPRITE_HEIGHT * 8"
               :viewBox="`0 0 ${String(SPRITE_WIDTH)} ${String(SPRITE_HEIGHT)}`"
               shape-rendering="crispEdges"
               role="img"
@@ -213,141 +243,311 @@ onBeforeUnmount(() => {
                 />
               </g>
             </svg>
-            <figcaption class="text-glow mt-1 text-xs tracking-widest uppercase">
+            <figcaption class="text-glow text-xs tracking-widest uppercase">
               Ket · {{ status }}
             </figcaption>
           </figure>
+          <div class="min-w-48 flex-1 space-y-2" aria-label="Chances de cada resultado">
+            <p class="text-xs text-slate-400">CHANCE DE CADA RESULTADO AO ABRIR A CAIXA</p>
+            <div
+              v-for="(probability, index) in probabilities"
+              :key="index"
+              class="flex items-center gap-2 text-xs"
+            >
+              <span class="w-14 text-slate-300">
+                {{
+                  lab.qubits === 1 ? (index === 0 ? '|0⟩ dorme' : '|1⟩ acorda') : basisName(index)
+                }}
+              </span>
+              <div class="pixel-bar flex-1">
+                <div class="bg-aurora" :style="{ width: percent(probability) }" />
+              </div>
+              <span class="w-10 text-right text-slate-300">{{ percent(probability) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <div class="min-w-56 flex-1 space-y-3" aria-label="Chances do Ket">
-            <div>
-              <p class="mb-1 text-xs text-slate-400">
-                DORMINDO |0⟩ · {{ percent(probabilityZero) }}
-              </p>
-              <div class="pixel-bar">
-                <div class="bg-aurora" :style="{ width: percent(probabilityZero) }" />
-              </div>
+      <div class="flex min-w-0 flex-1 flex-col gap-3">
+        <header class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs tracking-widest text-slate-400">
+              A CAIXA DO KET · FASE {{ lab.levelIndex + 1 }} / {{ LEVELS.length }}
+            </p>
+            <h2 class="text-glow text-lg font-bold tracking-widest uppercase">{{ text.title }}</h2>
+          </div>
+          <nav class="flex flex-wrap justify-end gap-1" aria-label="Fases">
+            <button
+              v-for="(item, index) in LEVELS"
+              :key="item.id"
+              class="pixel-btn h-8 w-8 text-xs font-bold"
+              :class="
+                index === lab.levelIndex
+                  ? 'border-glow text-glow'
+                  : lab.completed.includes(item.id)
+                    ? 'text-emerald-300'
+                    : 'text-slate-400'
+              "
+              :disabled="!lab.isUnlocked(index)"
+              :title="`Fase ${String(index + 1)}`"
+              @mousedown.prevent
+              @click="lab.select(index)"
+            >
+              {{ index + 1 }}
+            </button>
+          </nav>
+        </header>
+
+        <div
+          v-if="lab.introPage >= 0"
+          class="flex flex-col gap-3 border-2 border-violet-400/60 bg-black/40 p-3"
+          data-testid="lab-intro"
+        >
+          <p class="text-xs tracking-widest text-violet-300">
+            COMO FUNCIONA · {{ lab.introPage + 1 }} / {{ text.intro.length }}
+          </p>
+          <p class="font-sans text-sm leading-relaxed text-slate-200">
+            {{ text.intro[lab.introPage] }}
+          </p>
+          <button
+            class="pixel-btn self-start px-4 py-2"
+            data-testid="lab-intro-next"
+            @click="lab.proceed()"
+          >
+            {{ lab.introPage + 1 < text.intro.length ? 'Continuar ⏎' : 'Entendi, vamos montar ⏎' }}
+          </button>
+        </div>
+
+        <p class="text-sm">
+          <span class="text-glow mr-2 font-bold">OBJETIVO:</span>
+          <span class="font-sans">{{ text.goal }}</span>
+          <span v-if="lab.matches && !lab.opening" class="ml-2 text-emerald-300">✓ pronto</span>
+        </p>
+
+        <template v-if="lab.introPage < 0">
+          <!-- Circuito -->
+          <div
+            class="overflow-x-auto border-2 border-slate-700 bg-black/40 p-2"
+            aria-label="Circuito"
+          >
+            <svg
+              :width="circuitWidth"
+              :height="lab.qubits * 46 + 12"
+              role="img"
+              data-testid="lab-circuit"
+            >
+              <g v-for="q in qubitList" :key="q">
+                <text :x="2" :y="wireY(q) + 4" font-size="11" fill="#94a3b8">q{{ q }}</text>
+                <line
+                  :x1="22"
+                  :x2="circuitWidth - 4"
+                  :y1="wireY(q)"
+                  :y2="wireY(q)"
+                  stroke="#475569"
+                  stroke-width="2"
+                />
+              </g>
+              <g v-for="slot in level.maxSteps" :key="`slot-${String(slot)}`">
+                <rect
+                  v-if="slot > lab.applied.length"
+                  :x="boxX(slot - 1) - 2"
+                  y="4"
+                  width="40"
+                  :height="lab.qubits * 46 - 8"
+                  fill="none"
+                  stroke="#334155"
+                  stroke-dasharray="3 4"
+                />
+              </g>
+              <g v-for="(step, index) in lab.applied" :key="index">
+                <template v-if="step.gate === 'CNOT'">
+                  <line
+                    :x1="boxX(index) + 18"
+                    :x2="boxX(index) + 18"
+                    :y1="wireY(0)"
+                    :y2="wireY(1)"
+                    stroke="#fbbf24"
+                    stroke-width="2"
+                  />
+                  <circle
+                    :cx="boxX(index) + 18"
+                    :cy="wireY(step.target === 0 ? 1 : 0)"
+                    r="5"
+                    fill="#fbbf24"
+                  />
+                  <circle
+                    :cx="boxX(index) + 18"
+                    :cy="wireY(step.target)"
+                    r="12"
+                    fill="#0f0f24"
+                    stroke="#fbbf24"
+                    stroke-width="2"
+                  />
+                  <text
+                    :x="boxX(index) + 18"
+                    :y="wireY(step.target) + 6"
+                    font-size="18"
+                    text-anchor="middle"
+                    fill="#fbbf24"
+                  >
+                    +
+                  </text>
+                </template>
+                <template v-else>
+                  <rect
+                    :x="boxX(index)"
+                    :y="wireY(step.target) - 14"
+                    width="36"
+                    height="28"
+                    fill="#1b1b3d"
+                    stroke="#a78bfa"
+                    stroke-width="2"
+                  />
+                  <text
+                    :x="boxX(index) + 18"
+                    :y="wireY(step.target) + 5"
+                    font-size="14"
+                    text-anchor="middle"
+                    fill="#e2e8f0"
+                  >
+                    {{ GATES[step.gate].name }}
+                  </text>
+                </template>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Paleta de portas -->
+          <div class="flex flex-col gap-2">
+            <div v-if="lab.qubits > 1" class="flex items-center gap-2 text-xs text-slate-300">
+              <span>Porta atua no qubit:</span>
+              <button
+                v-for="q in qubitList"
+                :key="q"
+                class="pixel-btn h-8 px-3"
+                :class="lab.selected === q ? 'border-glow text-glow' : ''"
+                :data-testid="`lab-qubit-${String(q)}`"
+                @mousedown.prevent
+                @click="lab.selectQubit(q === 0 ? 0 : 1)"
+              >
+                q{{ q }} ({{ q + 1 }})
+              </button>
             </div>
-            <div>
-              <p class="mb-1 text-xs text-slate-400">
-                ACORDADO |1⟩ · {{ percent(probabilityOne) }}
-              </p>
-              <div class="pixel-bar">
-                <div class="bg-glow" :style="{ width: percent(probabilityOne) }" />
-              </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="name in level.gates"
+                :key="name"
+                class="pixel-btn px-3 py-2 text-sm font-bold"
+                :disabled="lab.full || lab.opening !== undefined"
+                :title="GATES[name].effect"
+                :data-testid="`lab-gate-${name}`"
+                @mousedown.prevent
+                @click="lab.apply(name)"
+              >
+                {{ GATES[name].name }}
+                <span class="text-xs text-slate-400">({{ KEY_LABEL[name] }})</span>
+              </button>
             </div>
-            <p class="font-sans text-xs text-slate-500">
-              As barras mostram a chance de cada resultado ao abrir a caixa.
+          </div>
+
+          <p
+            v-if="lab.caption"
+            class="font-sans text-sm leading-relaxed text-amber-200"
+            data-testid="lab-caption"
+          >
+            {{ lab.caption }}
+          </p>
+          <p
+            v-if="coach"
+            class="font-sans text-sm leading-relaxed text-slate-300"
+            data-testid="lab-coach"
+          >
+            {{ coach }}
+          </p>
+
+          <!-- Resultado da medição -->
+          <div
+            v-if="lab.opening"
+            class="flex flex-col gap-2 border-2 border-slate-700 bg-black/40 p-3 text-sm"
+            data-testid="lab-result"
+          >
+            <p>
+              A caixa abriu e deu
+              <span class="text-glow font-bold">{{ basisName(lab.opening.outcome) }}</span>. Em
+              {{ lab.opening.samples }} caixas iguais:
+              <template v-for="(count, index) in lab.opening.counts" :key="index">
+                <span class="ml-2">{{ basisName(index) }} × {{ count }}</span>
+              </template>
+            </p>
+            <p
+              class="font-sans"
+              :class="lab.opening.success ? 'text-emerald-300' : 'text-rose-300'"
+            >
+              {{ lab.opening.success ? text.success : text.failure }}
+            </p>
+            <p v-if="finished" class="text-aurora text-sm">
+              Todas as fases concluídas! Carta do Ket conquistada.
             </p>
           </div>
 
-          <figure class="text-center">
-            <svg
-              width="80"
-              height="80"
-              viewBox="0 0 80 80"
-              role="img"
-              aria-label="Ponteiro da fase"
-            >
-              <circle cx="40" cy="40" r="30" fill="none" stroke="#334155" stroke-width="3" />
-              <line x1="40" y1="40" x2="70" y2="40" stroke="#334155" stroke-dasharray="2 3" />
-              <template v-if="phase !== undefined">
-                <line
-                  x1="40"
-                  y1="40"
-                  :x2="pointer.x"
-                  :y2="pointer.y"
-                  stroke="#5ee1ff"
-                  stroke-width="3"
-                  stroke-linecap="square"
-                />
-                <rect :x="pointer.x - 4" :y="pointer.y - 4" width="8" height="8" fill="#5ee1ff" />
-              </template>
-            </svg>
-            <figcaption class="text-xs text-slate-400">
-              {{ phase === undefined ? 'fase: só um lado' : 'fase' }}
-            </figcaption>
-          </figure>
-        </div>
-
-        <div v-if="!lab.opening" class="mb-4">
-          <p class="mb-2 text-xs text-slate-400">PORTAS (clique ou use o teclado)</p>
-          <div class="mb-3 flex flex-wrap gap-3">
+          <div class="mt-auto flex flex-wrap gap-2">
             <button
-              v-for="name in lab.level.gates"
-              :key="name"
-              class="pixel-btn px-4 py-2 text-left"
-              @mousedown.prevent
-              @click="lab.apply(name)"
-            >
-              <span class="text-glow text-lg font-bold">{{ name }}</span>
-              <span class="block font-sans text-xs normal-case tracking-normal text-slate-400">
-                {{ GATES[name].label }}
-              </span>
-            </button>
-          </div>
-          <p class="mb-3 min-h-6 text-sm text-slate-300">
-            PORTAS APLICADAS:
-            <span v-if="lab.applied.length === 0" class="text-slate-500">nenhuma</span>
-            <span v-else class="text-glow">{{ lab.applied.join(' → ') }}</span>
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <button
-              class="pixel-btn bg-aurora px-5 py-2 text-sm font-bold text-white"
+              v-if="!lab.opening"
+              class="pixel-btn px-4 py-2"
+              data-testid="lab-open"
               @mousedown.prevent
               @click="lab.openBox()"
             >
-              Abrir a caixa
-            </button>
-            <button class="pixel-btn px-3 py-2 text-xs" @mousedown.prevent @click="lab.undo()">
-              Desfazer
-            </button>
-            <button class="pixel-btn px-3 py-2 text-xs" @mousedown.prevent @click="lab.reset()">
-              Recomeçar
+              Abrir a caixa ⏎
             </button>
             <button
-              class="ml-auto text-sm text-slate-400 underline"
+              v-else
+              class="pixel-btn px-4 py-2"
+              data-testid="lab-proceed"
               @mousedown.prevent
-              @click="showHint = !showHint"
+              @click="lab.proceed()"
             >
-              Dica
+              {{
+                lab.opening.success
+                  ? lab.levelIndex + 1 < LEVELS.length
+                    ? 'Próxima fase ⏎'
+                    : 'Concluir ⏎'
+                  : 'Tentar de novo ⏎'
+              }}
+            </button>
+            <button
+              v-if="!lab.opening"
+              class="pixel-btn px-3 py-2 text-sm"
+              :disabled="lab.applied.length === 0"
+              @mousedown.prevent
+              @click="lab.undo()"
+            >
+              Desfazer ⌫
+            </button>
+            <button
+              v-if="!lab.opening"
+              class="pixel-btn px-3 py-2 text-sm"
+              :disabled="lab.applied.length === 0 || replaying"
+              data-testid="lab-replay"
+              @mousedown.prevent
+              @click="replay()"
+            >
+              Reproduzir
+            </button>
+            <button
+              v-if="!lab.opening"
+              class="pixel-btn px-3 py-2 text-sm"
+              @mousedown.prevent
+              @click="lab.showIntro()"
+            >
+              Ver explicação
+            </button>
+            <button class="pixel-btn px-3 py-2 text-sm" @mousedown.prevent @click="lab.close()">
+              Sair (Esc)
             </button>
           </div>
-          <p v-if="showHint" class="mt-3 font-sans text-sm text-amber-200">{{ text.hint }}</p>
-        </div>
-
-        <div v-else class="bg-black/50 mb-4 border-2 border-slate-600 p-4">
-          <p class="mb-2 font-semibold">
-            A CAIXA ABRIU:
-            <span class="text-glow">
-              {{ lab.opening.outcome === 1 ? '1 · acordado' : '0 · dormindo' }}
-            </span>
-          </p>
-          <p class="mb-2 font-sans text-sm text-slate-300">
-            Em {{ lab.opening.samples }} caixas idênticas, {{ lab.opening.ones }} deram 1 e
-            {{ lab.opening.samples - lab.opening.ones }} deram 0.
-          </p>
-          <p
-            class="mb-3 font-sans"
-            :class="lab.opening.success ? 'text-emerald-300' : 'text-amber-200'"
-          >
-            {{ lab.opening.success ? text.success : text.failure }}
-          </p>
-          <p v-if="finished" class="text-glow mb-3 font-sans text-sm">
-            Todas as fases concluídas! Veja as cartas novas no diário (J), incluindo a do Ket.
-          </p>
-          <button
-            class="pixel-btn bg-aurora px-5 py-2 text-sm font-bold text-white"
-            @mousedown.prevent
-            @click="lab.proceed()"
-          >
-            {{ lab.opening.success ? (finished ? 'Fechar' : 'Próxima fase ▸') : 'Tentar de novo' }}
-          </button>
-        </div>
-      </template>
-
-      <p class="text-xs text-slate-500">
-        X, H, Z aplicam portas · Backspace desfaz · Enter abre a caixa · ? explica · Esc sai
-      </p>
+        </template>
+      </div>
     </div>
   </section>
 </template>

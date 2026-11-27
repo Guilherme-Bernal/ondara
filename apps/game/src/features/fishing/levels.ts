@@ -1,89 +1,100 @@
-export type FishingKind = 'phase' | 'timing' | 'three'
+import type { Random } from '@ondara/quantum'
+
+import { FREQUENCIES, type FishConfig } from './sim'
 
 export interface FishingLevel {
   readonly id: string
-  readonly kind: FishingKind
   readonly title: string
-  readonly lesson: readonly string[]
+  /** Páginas da explicação mostrada antes de jogar a etapa. */
+  readonly intro: readonly string[]
   readonly goal: string
   /** Quantas ganhas ao concluir a etapa pela primeira vez. */
   readonly reward: number
-  /** Peixes a pegar (etapas de timing). */
-  readonly catches: number
   /** Quantas por peixe pescado, sempre (a pescaria é repetível). */
   readonly perCatch: number
   /** Carta histórica entregue ao concluir. */
   readonly card?: string
+  /** Os peixes da etapa, em ordem. */
+  readonly fish: (random: Random) => readonly FishConfig[]
 }
 
-/** Alvos da etapa das duas ondas: soma pedida (%) e o ângulo que a resolve. */
-export const PHASE_TARGETS = [
-  { amplitude: 0, degrees: 180, label: 'o mar calmo' },
-  { amplitude: 100, degrees: 0, label: 'a maior onda' },
-] as const
+const fixed =
+  (...fish: FishConfig[]) =>
+  (): readonly FishConfig[] =>
+    fish
 
-/** Alvos da etapa das três ondas, em % da soma máxima. */
-export const THREE_TARGETS = [{ amplitude: 0 }, { amplitude: 100 }] as const
-
-/** Margem (em pontos percentuais) aceita ao acertar a soma pedida. */
-export const AMPLITUDE_MARGIN = 2
-/** Fase inicial das ondas ajustáveis, em graus (fora dos alvos para obrigar a mexer). */
-export const START_PHASE = 90
-export const COOLDOWN = 1
+/** Peixes da pescaria repetível: sorteados, e cada um mais difícil que o anterior. */
+function randomFish(random: Random): readonly FishConfig[] {
+  return Array.from({ length: 5 }, (_, i) => {
+    const freq = FREQUENCIES[Math.floor(random() * FREQUENCIES.length)] ?? 2
+    return {
+      freq,
+      drift: 0.2 + 0.12 * i,
+      jumpEvery: i < 2 ? 0 : 9 - i,
+      hold: 2 + 0.25 * i,
+      offset: i === 0 ? 0.5 : 1,
+    }
+  })
+}
 
 export const LEVELS: readonly FishingLevel[] = [
   {
     id: 'ondas-somam',
-    kind: 'phase',
-    title: 'Duas ondas',
+    title: 'Fase',
     reward: 3,
-    catches: 0,
     perCatch: 0,
     card: 'experimento-de-young',
-    lesson: [
-      'O Seu Maré percebeu: o peixe só morde quando a onda da linha e a onda do peixe chegam juntas. Crista com crista, a onda cresce. Crista com vale, elas se cancelam.',
-      'Esse acerto de tempo se chama fase. Mexa na fase da segunda onda e veja a soma mudar.',
+    intro: [
+      'Tudo que vibra faz onda. O peixe faz a onda azul e a sua linha faz a onda roxa. Elas correm da direita para a esquerda no painel escuro.',
+      'Quando duas ondas se encontram, elas se somam. A onda branca é essa soma. Se crista encontra crista, a soma fica o dobro de alta (interferência construtiva). Se crista encontra vale, uma anula a outra e a soma vira quase uma reta (interferência destrutiva).',
+      'É a ideia do experimento de Young, que provou que a luz é onda. Aqui as frequências já são iguais, só a fase está errada (fase é o quanto uma onda está adiantada em relação à outra). Segure ← ou → para adiantar ou atrasar a onda roxa até ela coincidir com a azul. Com a onda branca grande, o peixe fisga: mantenha até a barra CAPTURA encher.',
     ],
-    goal: 'Deixe o mar calmo (soma 0%) e depois faça a maior onda (soma 100%).',
+    goal: 'Gire a fase e mantenha a sintonia até a barra de captura encher.',
+    fish: fixed({ freq: 2, drift: 0, jumpEvery: 0, hold: 1.5, offset: 0 }),
   },
   {
-    id: 'hora-certa',
-    kind: 'timing',
-    title: 'A hora certa',
+    id: 'sintonia',
+    title: 'Frequência',
     reward: 5,
-    catches: 3,
     perCatch: 0,
-    lesson: [
-      'A onda do peixe vai e volta e, de tempos em tempos, fica em fase com a da linha. É a hora de puxar.',
-      'Puxar fora de hora assusta o peixe, e ele demora um pouco para voltar.',
+    intro: [
+      'Frequência é quantas vezes a onda sobe e desce por segundo (Hz). Se o peixe vibra mais rápido que a sua linha, as cristas deixam de coincidir.',
+      'Aí as ondas ficam entrando e saindo de fase o tempo todo: a soma cresce, some, cresce de novo, e não dá para segurar a sintonia. Primeiro iguale a frequência com ↑ e ↓ (a seta amarela mostra o sentido). Só depois acerte a fase com ← e →.',
+      'Se a linha ficar desafinada por muito tempo, ela estica (barra LINHA) e o peixe escapa. Nos primeiros segundos ela não estica, então use esse tempo para pensar.',
     ],
-    goal: 'Puxe no pico da onda e pegue 3 peixes.',
+    goal: 'Pegue 2 peixes. Se a linha esticar demais, o peixe escapa.',
+    fish: fixed(
+      { freq: 3, drift: 0.2, jumpEvery: 0, hold: 2.5, offset: 0.5 },
+      { freq: 2.5, drift: 0.3, jumpEvery: 0, hold: 2.5, offset: 1 },
+    ),
   },
   {
-    id: 'tres-ondas',
-    kind: 'three',
-    title: 'Três ondas',
+    id: 'batimento',
+    title: 'Batimento',
     reward: 8,
-    catches: 0,
     perCatch: 0,
-    lesson: [
-      'Dá para somar mais de duas ondas. Com três, as fases das duas últimas podem se anular com a primeira: três ondas defasadas igualmente se cancelam.',
-      'É o mesmo princípio da interferência que o Ket usa no laboratório: cada caminho tem uma fase, e as fases decidem se a chance cresce ou some.',
+    intro: [
+      'Quando duas frequências são quase iguais, mas não exatamente, a soma sobe e desce devagar. Isso é o batimento. É o que você ouve quando duas cordas de violão estão quase afinadas, e é assim que se afina de ouvido: ajusta até o batimento sumir.',
+      'Agora o peixe muda de frequência de vez em quando. Quando a dica ▲ ou ▼ aparecer, é hora de reajustar com ↑ e ↓ e refazer a fase.',
     ],
-    goal: 'Zere a soma e depois leve ao máximo, mexendo nas fases B e C.',
+    goal: 'Pegue 3 peixes que mudam de frequência.',
+    fish: fixed(
+      { freq: 2, drift: 0.4, jumpEvery: 7, hold: 2.5, offset: 1 },
+      { freq: 3, drift: 0.5, jumpEvery: 6, hold: 3, offset: 1 },
+      { freq: 2.5, drift: 0.6, jumpEvery: 6, hold: 3, offset: 1.5 },
+    ),
   },
   {
     id: 'pescaria',
-    kind: 'timing',
     title: 'Pescaria do Seu Maré',
     reward: 4,
-    catches: 5,
     perCatch: 1,
-    lesson: [
-      'Agora é serviço de verdade. O Seu Maré compra cada peixe por 1 quanta.',
-      'Como a onda do peixe varia a cada rodada, é preciso olhar para acertar. Dá para repetir sempre que quiser.',
+    intro: [
+      'Agora é serviço de verdade: o Seu Maré paga 1 quanta por peixe. São 5 peixes sorteados, do mais manso ao mais arisco, e dá para repetir quando quiser.',
+      'As dicas só aparecem quando a linha começa a esticar. Você já sabe o resto: iguale a frequência, depois a fase.',
     ],
-    goal: 'Pegue 5 peixes. Cada um vale 1 quanta.',
+    goal: 'Pegue os 5 peixes. Cada um vale 1 quanta.',
+    fish: randomFish,
   },
 ]
 

@@ -301,5 +301,19 @@
     "lifespan": "1957",
     "tagline": "FORmula TRANslation",
     "text": "Em 1957 a equipe de John Backus entregou na IBM o primeiro compilador Fortran, para o computador IBM 704. Programar passou de escrever código de máquina para escrever fórmulas. O Fortran ainda é usado em cálculo científico."
+  },
+  "esfera-de-bloch": {
+    "name": "Esfera de Bloch",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Um qubit é uma seta numa esfera",
+    "text": "Em 1946, o físico Felix Bloch propôs descrever o estado de um sistema de dois níveis como um ponto numa esfera. Hoje é a forma padrão de enxergar um qubit: os polos são o 0 e o 1, o equador é a superposição meio a meio, e o ângulo em volta do eixo vertical é a fase."
+  },
+  "estado-de-bell": {
+    "name": "Estado de Bell",
+    "kind": "historical",
+    "rarity": "legendary",
+    "tagline": "Dois qubits que combinam sempre",
+    "text": "Em 1964, John Bell mostrou que as previsões da mecânica quântica para pares emaranhados não cabem em nenhuma teoria de variáveis escondidas locais, e propôs como testar isso. O par de Bell, (|00⟩ + |11⟩)/√2, é o exemplo mais simples: cada qubit sozinho é um 50% sem valor definido, mas as duas medições combinam sempre."
   }
 }
