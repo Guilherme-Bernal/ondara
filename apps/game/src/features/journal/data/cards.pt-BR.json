@@ -315,5 +315,26 @@
     "rarity": "legendary",
     "tagline": "Dois qubits que combinam sempre",
     "text": "Em 1964, John Bell mostrou que as previsões da mecânica quântica para pares emaranhados não cabem em nenhuma teoria de variáveis escondidas locais, e propôs como testar isso. O par de Bell, (|00⟩ + |11⟩)/√2, é o exemplo mais simples: cada qubit sozinho é um 50% sem valor definido, mas as duas medições combinam sempre."
+  },
+  "portas-logicas": {
+    "name": "Portas Lógicas",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Pensar com interruptores",
+    "text": "Na tese de mestrado de 1937, Claude Shannon mostrou que a álgebra de George Boole, com seus 'sim' e 'não', descreve exatamente circuitos de relés ligados e desligados. NÃO, E e OU viraram peças de metal, e toda a lógica dos computadores digitais vem daí."
+  },
+  "somador-de-reles": {
+    "name": "Somador de Relés",
+    "kind": "historical",
+    "rarity": "rare",
+    "tagline": "Contas feitas de interruptores",
+    "text": "A tese de 1937 do Shannon já desenhava circuitos de relés que somam números binários. Um meio-somador usa um XOR para o bit da soma e um E para o vai-um. Encadeados, eles somam números de qualquer tamanho, e é isso que ainda acontece dentro de um processador."
+  },
+  "teorema-do-canal": {
+    "name": "Teorema do Canal Ruidoso",
+    "kind": "historical",
+    "rarity": "legendary",
+    "tagline": "Falar sem erro por um canal com ruído",
+    "text": "Em 1948, o artigo 'Uma Teoria Matemática da Comunicação', de Claude Shannon, provou que todo canal ruidoso tem uma capacidade: abaixo dela, existem códigos que entregam a mensagem com erro tão pequeno quanto se queira. Repetir cada bit é o código mais simples. Códigos como o de Hamming (1950) corrigem erros gastando bem menos bits extras."
   }
 }
